@@ -1,0 +1,113 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import {
+  LayoutDashboard,
+  CalendarClock,
+  Film,
+  Plus,
+  MapPin,
+  BarChart3,
+  Settings,
+  Footprints,
+} from "lucide-react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarFooter,
+  useSidebar,
+} from "@/components/ui/sidebar";
+
+const items = [
+  { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Upcoming Tours", url: "/upcoming", icon: CalendarClock },
+  { title: "Completed Tours", url: "/completed", icon: Film },
+  { title: "Add Tour", url: "/add", icon: Plus },
+  { title: "Cities", url: "/cities", icon: MapPin },
+  { title: "Statistics", url: "/statistics", icon: BarChart3 },
+  { title: "Settings", url: "/settings", icon: Settings },
+];
+
+export function AppSidebar() {
+  const { state } = useSidebar();
+  const collapsed = state === "collapsed";
+  const path = useRouterState({ select: (r) => r.location.pathname });
+
+  return (
+    <Sidebar collapsible="icon" className="border-r border-border/40">
+      <SidebarHeader className="px-4 pt-6 pb-4">
+        <Link to="/" className="flex items-center gap-3 group">
+          <div className="relative h-9 w-9 rounded-lg bg-primary/15 border border-primary/30 grid place-items-center group-hover:bg-primary/25 transition-colors">
+            <Footprints className="h-4 w-4 text-primary" />
+            <div className="absolute inset-0 rounded-lg bg-primary/20 blur-md -z-10" />
+          </div>
+          {!collapsed && (
+            <div className="leading-tight">
+              <div className="font-display text-base tracking-wide text-cream">
+                BREMOND<span className="text-primary">WALKS</span>
+              </div>
+              <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                4K Tours · Europe
+              </div>
+            </div>
+          )}
+        </Link>
+      </SidebarHeader>
+
+      <SidebarContent className="px-2">
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">
+            Studio
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {items.map((item) => {
+                const active =
+                  item.url === "/" ? path === "/" : path.startsWith(item.url);
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={active}
+                      className="h-10 rounded-lg data-[active=true]:bg-primary/10 data-[active=true]:text-primary data-[active=true]:border data-[active=true]:border-primary/30 hover:bg-accent/40 transition-all"
+                    >
+                      <Link to={item.url} className="flex items-center gap-3">
+                        <item.icon className="h-4 w-4 shrink-0" />
+                        {!collapsed && (
+                          <span className="text-sm tracking-wide">
+                            {item.title}
+                          </span>
+                        )}
+                        {active && !collapsed && (
+                          <span className="ml-auto h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--ember)]" />
+                        )}
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      {!collapsed && (
+        <SidebarFooter className="px-4 pb-6">
+          <div className="glass rounded-xl p-4 relative overflow-hidden">
+            <div className="absolute -top-10 -right-10 h-24 w-24 rounded-full bg-primary/30 blur-2xl" />
+            <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              Next walk
+            </div>
+            <div className="font-display text-lg mt-1 text-cream">Lisbon</div>
+            <div className="text-xs text-muted-foreground">Jun 4 · Portugal</div>
+          </div>
+        </SidebarFooter>
+      )}
+    </Sidebar>
+  );
+}

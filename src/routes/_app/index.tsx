@@ -1,0 +1,218 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { PageHeader } from "@/components/PageHeader";
+import { TourCard } from "@/components/TourCard";
+import { stats, upcomingTours, completedTours } from "@/lib/data";
+import heroImg from "@/assets/hero.jpg";
+import {
+  ArrowUpRight,
+  Compass,
+  Film,
+  Globe2,
+  MapPin,
+  Sparkles,
+  Plus,
+} from "lucide-react";
+
+export const Route = createFileRoute("/_app/")({
+  head: () => ({
+    meta: [
+      { title: "BremondWalks — 4K Walking Tours Across Europe" },
+      {
+        name: "description",
+        content:
+          "Creator dashboard for BremondWalks — cinematic 4K walking tours across European cities.",
+      },
+    ],
+  }),
+  component: Dashboard,
+});
+
+const statCards = [
+  { label: "Upcoming", value: stats.upcoming, icon: Compass, hint: "Planned walks" },
+  { label: "Completed", value: stats.completed, icon: Film, hint: "Published tours" },
+  { label: "Cities", value: stats.cities, icon: MapPin, hint: "Filmed in" },
+  { label: "Countries", value: stats.countries, icon: Globe2, hint: "Across Europe" },
+];
+
+function Dashboard() {
+  const next = stats.nextDestination;
+  return (
+    <div className="space-y-10">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl glass-strong animate-fade-up">
+        <div className="absolute inset-0">
+          <img
+            src={heroImg}
+            alt="Cinematic European night walk"
+            width={1920}
+            height={900}
+            className="h-full w-full object-cover opacity-60"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent to-transparent" />
+        </div>
+        <div className="relative p-8 md:p-12 max-w-2xl">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-primary/90 mb-4">
+            <Sparkles className="h-3 w-3" />
+            Slow travel · Cinematic atmosphere
+          </div>
+          <h1 className="font-display text-5xl md:text-6xl text-cream leading-[1.02] text-ember-glow">
+            Walk through Europe,
+            <br />
+            <span className="text-primary italic">one night at a time.</span>
+          </h1>
+          <p className="mt-5 text-sm md:text-base text-cream/70 leading-relaxed max-w-lg">
+            Your creator studio for BremondWalks — plan, film and archive 4K
+            walking tours across Europe's most atmospheric cities.
+          </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              to="/add"
+              className="group inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium hover:shadow-[0_0_30px_oklch(0.72_0.18_50/0.5)] transition-all"
+            >
+              <Plus className="h-4 w-4" />
+              Plan a new walk
+              <ArrowUpRight className="h-3.5 w-3.5 -mr-1 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </Link>
+            <Link
+              to="/completed"
+              className="inline-flex items-center gap-2 rounded-full glass border-cream/20 px-5 py-2.5 text-sm text-cream hover:border-primary/40 transition-colors"
+            >
+              Browse archive
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Stats */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-up" style={{ animationDelay: "100ms" }}>
+        {statCards.map((s) => (
+          <div
+            key={s.label}
+            className="relative glass rounded-2xl p-5 hover:border-primary/30 transition-colors overflow-hidden"
+          >
+            <div className="absolute -top-8 -right-8 h-24 w-24 rounded-full bg-primary/10 blur-2xl" />
+            <div className="flex items-start justify-between relative">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                  {s.label}
+                </div>
+                <div className="font-display text-4xl text-cream mt-2 leading-none">
+                  {s.value}
+                </div>
+                <div className="text-[11px] text-muted-foreground mt-2">
+                  {s.hint}
+                </div>
+              </div>
+              <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 grid place-items-center text-primary">
+                <s.icon className="h-4 w-4" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+
+      {/* Next destination + activity */}
+      <section className="grid lg:grid-cols-3 gap-5 animate-fade-up" style={{ animationDelay: "200ms" }}>
+        {next && (
+          <div className="lg:col-span-2 relative overflow-hidden rounded-2xl glass-strong">
+            <div className="grid md:grid-cols-2">
+              <div className="relative aspect-[4/3] md:aspect-auto">
+                <img
+                  src={next.thumbnail}
+                  alt={next.city}
+                  loading="lazy"
+                  width={1280}
+                  height={768}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent to-ink/80 md:to-ink/95" />
+              </div>
+              <div className="p-6 md:p-8 flex flex-col justify-center">
+                <div className="text-[10px] uppercase tracking-[0.3em] text-primary mb-3">
+                  Next destination
+                </div>
+                <h3 className="font-display text-4xl text-cream leading-tight">
+                  {next.city}
+                </h3>
+                <div className="text-sm text-muted-foreground mt-1">
+                  {next.country} ·{" "}
+                  {new Date(next.date).toLocaleDateString("en-GB", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </div>
+                <p className="mt-4 text-sm text-cream/70 leading-relaxed">
+                  {next.notes}
+                </p>
+                <Link
+                  to="/upcoming"
+                  className="mt-6 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-primary hover:gap-3 transition-all"
+                >
+                  Open itinerary <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="rounded-2xl glass p-6">
+          <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+            Recent uploads
+          </div>
+          <ul className="mt-4 space-y-3">
+            {completedTours.slice(0, 4).map((t) => (
+              <li
+                key={t.id}
+                className="flex items-center gap-3 group cursor-pointer"
+              >
+                <div className="relative h-12 w-16 rounded-lg overflow-hidden border border-border/40 shrink-0">
+                  <img
+                    src={t.thumbnail}
+                    alt={t.city}
+                    loading="lazy"
+                    width={1280}
+                    height={768}
+                    className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm text-cream truncate group-hover:text-primary transition-colors">
+                    {t.title}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {t.city} · {t.distanceKm} km
+                  </div>
+                </div>
+                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Upcoming preview */}
+      <section className="animate-fade-up" style={{ animationDelay: "300ms" }}>
+        <PageHeader
+          eyebrow="On the horizon"
+          title="Upcoming walks"
+          subtitle="Planned routes across the next quarter."
+          actions={
+            <Link
+              to="/upcoming"
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-primary hover:gap-3 transition-all"
+            >
+              View all <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          }
+        />
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {upcomingTours.map((t) => (
+            <TourCard key={t.id} tour={t} />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
