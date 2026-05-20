@@ -23,20 +23,24 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-const items = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard },
-  { title: "Upcoming Tours", url: "/upcoming", icon: CalendarClock },
-  { title: "Completed Tours", url: "/completed", icon: Film },
-  { title: "Add Tour", url: "/add", icon: Plus },
-  { title: "Cities", url: "/cities", icon: MapPin },
-  { title: "Statistics", url: "/statistics", icon: BarChart3 },
-  { title: "Settings", url: "/settings", icon: Settings },
+import { useAuth } from "@/hooks/useAuth";
+
+const baseItems = [
+  { title: "Dashboard", url: "/", icon: LayoutDashboard, adminOnly: false },
+  { title: "Upcoming Tours", url: "/upcoming", icon: CalendarClock, adminOnly: false },
+  { title: "Completed Tours", url: "/completed", icon: Film, adminOnly: false },
+  { title: "Add Tour", url: "/add", icon: Plus, adminOnly: true },
+  { title: "Cities", url: "/cities", icon: MapPin, adminOnly: false },
+  { title: "Statistics", url: "/statistics", icon: BarChart3, adminOnly: false },
+  { title: "Settings", url: "/settings", icon: Settings, adminOnly: true },
 ];
 
 export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (r) => r.location.pathname });
+  const { isAdmin } = useAuth();
+  const items = baseItems.filter((i) => !i.adminOnly || isAdmin);
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border/40">

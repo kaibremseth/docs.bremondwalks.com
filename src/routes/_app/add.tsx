@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,9 +10,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { UploadCloud, Youtube, MapPin, Calendar, Footprints, Clock } from "lucide-react";
+import { UploadCloud, Youtube, MapPin, Calendar, Footprints, Clock, Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/_app/add")({
   head: () => ({
@@ -45,7 +48,73 @@ function Field({
 }
 
 function AddTour() {
-  const [status, setStatus] = useState("Planned");
+  const { user, isAdmin, loading } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [status, setStatus] = useState<"Planned" | "Completed">("Planned");
+  const [busy, setBusy] = useState(false);
+
+  if (loading) {
+    return <div className="text-cream/60 text-sm">Laster…</div>;
+  }
+
+  if (!user) {
+    return (
+      <div className="max-w-md mx-auto glass-strong rounded-2xl p-8 text-center">
+        <Lock className="h-6 w-6 text-primary mx-auto mb-4" />
+        <h2 className="font-display text-2xl text-cream mb-2">Logg inn for å fortsette</h2>
+        <p className="text-sm text-muted-foreground mb-6">
+          Kun admin kan legge til nye turer.
+        </p>
+        <Link
+          to="/auth"
+          className="inline-block rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium"
+        >
+          Gå til innlogging
+        </Link>
+      </div>
+    );
+  }
+
+  if (!isAdmin) {
+    return (
+      <div className="max-w-md mx-auto glass-strong rounded-2xl p-8 text-center">
+        <Lock className="h-6 w-6 text-primary mx-auto mb-4" />
+        <h2 className="font-display text-2xl text-cream mb-2">Kun for admin</h2>
+        <p className="text-sm text-muted-foreground">
+          Kontoen din har ikke admin-tilgang. Be eier av siden om å gi deg
+          admin-rollen i databasen.
+        </p>
+      </div>
+    );
+  }
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setBusy(true);
+    try {
+      const { error } = await supabase.from("tours").insert({
+        title: String(f.get("title") ?? ""),
+        city: String(f.get("city") ?? ""),
+        country: String(f.get("country") ?? ""),
+        tour_date: String(f.get("date") ?? ""),
+        status,
+        notes: String(f.get("notes") ?? "") || null,
+        youtube_url: status === "Completed" ? String(f.get("youtube") ?? "") || null : null,
+        distance_km: status === "Completed" && f.get("distance") ? Number(f.get("distance")) : null,
+        duration_min: status === "Completed" && f.get("duration") ? Number(f.get("duration")) : null,
+      });
+      if (error) throw error;
+      toast.success("Tur lagret i arkivet.");
+      qc.invalidateQueries({ queryKey: ["tours"] });
+      navigate({ to: status === "Completed" ? "/completed" : "/upcoming" });
+    } catch (err) {
+      toast.error((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div>
@@ -55,27 +124,19 @@ function AddTour() {
         subtitle="Capture a planned walk or archive a completed one."
       />
 
-      <form
-        className="grid lg:grid-cols-3 gap-6 animate-fade-up"
-        onSubmit={(e) => {
-          e.preventDefault();
-          toast.success("Tour saved to your archive.");
-        }}
-      >
+      <form className="grid lg:grid-cols-3 gap-6 animate-fade-up" onSubmit={onSubmit}>
         <div className="lg:col-span-2 glass-strong rounded-2xl p-6 md:p-8 space-y-5">
           <Field label="Tour title">
-            <Input
-              placeholder="e.g. Prague Bridges After Midnight"
-              className="bg-navy/40 border-border/60 h-11 text-cream"
-            />
+            <Input name="title" required placeholder="e.g. Prague Bridges After Midnight"
+              className="bg-navy/40 border-border/60 h-11 text-cream" />
           </Field>
 
           <div className="grid md:grid-cols-2 gap-5">
             <Field label="Date" icon={Calendar}>
-              <Input type="date" className="bg-navy/40 border-border/60 h-11 text-cream" />
+              <Input name="date" type="date" required className="bg-navy/40 border-border/60 h-11 text-cream" />
             </Field>
             <Field label="Status">
-              <Select value={status} onValueChange={setStatus}>
+              <Select value={status} onValueChange={(v) => setStatus(v as "Planned" | "Completed")}>
                 <SelectTrigger className="bg-navy/40 border-border/60 h-11 text-cream">
                   <SelectValue />
                 </SelectTrigger>
@@ -89,70 +150,61 @@ function AddTour() {
 
           <div className="grid md:grid-cols-2 gap-5">
             <Field label="City" icon={MapPin}>
-              <Input placeholder="Prague" className="bg-navy/40 border-border/60 h-11 text-cream" />
+              <Input name="city" required placeholder="Prague" className="bg-navy/40 border-border/60 h-11 text-cream" />
             </Field>
             <Field label="Country">
-              <Input placeholder="Czechia" className="bg-navy/40 border-border/60 h-11 text-cream" />
+              <Input name="country" required placeholder="Czechia" className="bg-navy/40 border-border/60 h-11 text-cream" />
             </Field>
           </div>
 
           <Field label="Notes">
-            <Textarea
-              rows={4}
-              placeholder="Route, atmosphere, what makes this walk special…"
-              className="bg-navy/40 border-border/60 text-cream resize-none"
-            />
+            <Textarea name="notes" rows={4} placeholder="Route, atmosphere, what makes this walk special…"
+              className="bg-navy/40 border-border/60 text-cream resize-none" />
           </Field>
 
           {status === "Completed" && (
             <div className="grid md:grid-cols-3 gap-5 pt-2 animate-fade-up">
               <Field label="YouTube link" icon={Youtube}>
-                <Input
-                  placeholder="https://youtube.com/…"
-                  className="bg-navy/40 border-border/60 h-11 text-cream"
-                />
+                <Input name="youtube" placeholder="https://youtube.com/…"
+                  className="bg-navy/40 border-border/60 h-11 text-cream" />
               </Field>
               <Field label="Distance (km)" icon={Footprints}>
-                <Input type="number" step="0.1" placeholder="6.8" className="bg-navy/40 border-border/60 h-11 text-cream" />
+                <Input name="distance" type="number" step="0.1" placeholder="6.8"
+                  className="bg-navy/40 border-border/60 h-11 text-cream" />
               </Field>
               <Field label="Duration (min)" icon={Clock}>
-                <Input type="number" placeholder="92" className="bg-navy/40 border-border/60 h-11 text-cream" />
+                <Input name="duration" type="number" placeholder="92"
+                  className="bg-navy/40 border-border/60 h-11 text-cream" />
               </Field>
             </div>
           )}
 
           <div className="flex justify-end gap-3 pt-4">
-            <button
-              type="button"
-              className="rounded-full px-5 py-2.5 text-sm text-cream/80 hover:text-cream transition-colors"
-            >
+            <button type="button" onClick={() => navigate({ to: "/" })}
+              className="rounded-full px-5 py-2.5 text-sm text-cream/80 hover:text-cream transition-colors">
               Cancel
             </button>
-            <button
-              type="submit"
-              className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-sm font-medium hover:shadow-[0_0_30px_oklch(0.72_0.18_50/0.5)] transition-all"
-            >
-              Save tour
+            <button type="submit" disabled={busy}
+              className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-sm font-medium hover:shadow-[0_0_30px_oklch(0.72_0.18_50/0.5)] transition-all disabled:opacity-60">
+              {busy ? "Lagrer…" : "Save tour"}
             </button>
           </div>
         </div>
 
-        {/* Upload */}
         <div className="space-y-5">
           <div className="glass rounded-2xl p-6">
             <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
               Thumbnail
             </Label>
-            <label className="mt-3 group flex flex-col items-center justify-center aspect-[4/3] rounded-xl border border-dashed border-border/60 bg-navy/40 hover:border-primary/50 hover:bg-navy/60 transition-colors cursor-pointer">
-              <div className="h-12 w-12 rounded-full bg-primary/10 border border-primary/20 grid place-items-center mb-3 group-hover:bg-primary/20 transition-colors">
+            <div className="mt-3 flex flex-col items-center justify-center aspect-[4/3] rounded-xl border border-dashed border-border/60 bg-navy/40">
+              <div className="h-12 w-12 rounded-full bg-primary/10 border border-primary/20 grid place-items-center mb-3">
                 <UploadCloud className="h-5 w-5 text-primary" />
               </div>
-              <div className="text-sm text-cream">Drop a still here</div>
-              <div className="text-[11px] text-muted-foreground mt-1">
-                4K JPG or PNG · 16:9
+              <div className="text-sm text-cream">Auto-valgt etter by</div>
+              <div className="text-[11px] text-muted-foreground mt-1 text-center px-4">
+                Bilde matches på bynavn (Prague, Paris, Rome…)
               </div>
-              <input type="file" className="hidden" accept="image/*" />
-            </label>
+            </div>
           </div>
 
           <div className="glass rounded-2xl p-6">

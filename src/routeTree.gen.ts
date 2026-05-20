@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppUpcomingRouteImport } from './routes/_app/upcoming'
@@ -18,6 +19,11 @@ import { Route as AppCompletedRouteImport } from './routes/_app/completed'
 import { Route as AppCitiesRouteImport } from './routes/_app/cities'
 import { Route as AppAddRouteImport } from './routes/_app/add'
 
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
@@ -60,6 +66,7 @@ const AppAddRoute = AppAddRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/auth': typeof AuthRoute
   '/add': typeof AppAddRoute
   '/cities': typeof AppCitiesRoute
   '/completed': typeof AppCompletedRoute
@@ -68,6 +75,7 @@ export interface FileRoutesByFullPath {
   '/upcoming': typeof AppUpcomingRoute
 }
 export interface FileRoutesByTo {
+  '/auth': typeof AuthRoute
   '/add': typeof AppAddRoute
   '/cities': typeof AppCitiesRoute
   '/completed': typeof AppCompletedRoute
@@ -79,6 +87,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/auth': typeof AuthRoute
   '/_app/add': typeof AppAddRoute
   '/_app/cities': typeof AppCitiesRoute
   '/_app/completed': typeof AppCompletedRoute
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/add'
     | '/cities'
     | '/completed'
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/upcoming'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/auth'
     | '/add'
     | '/cities'
     | '/completed'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/auth'
     | '/_app/add'
     | '/_app/cities'
     | '/_app/completed'
@@ -120,10 +132,18 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
@@ -207,17 +227,8 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
