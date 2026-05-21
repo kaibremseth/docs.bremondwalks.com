@@ -126,7 +126,10 @@ function EditTourPage() {
         .slice(0, 20),
       thumbnail_url: thumbnailUrl,
       youtube_url: String(f.get("youtube") ?? "") || tour.youtube || null,
+      filming_tip_id: filmingTipId,
+      custom_filming_tip: customFilmingTip.trim() ? customFilmingTip.trim() : null,
     };
+
     setBusy(true);
     try {
       await complete({ data: payload });
