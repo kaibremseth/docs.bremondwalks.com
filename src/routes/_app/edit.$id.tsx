@@ -66,14 +66,19 @@ function EditTourPage() {
 
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [tags, setTags] = useState<string>("");
+  const [filmingTipId, setFilmingTipId] = useState<string | null>(null);
+  const [customFilmingTip, setCustomFilmingTip] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (tour) {
       setThumbnailUrl(tour.thumbnail.startsWith("http") ? tour.thumbnail : null);
       setTags((tour.atmosphereTags ?? []).join(", "));
+      setFilmingTipId(tour.filmingTipId ?? null);
+      setCustomFilmingTip(tour.customFilmingTip ?? "");
     }
   }, [tour]);
+
 
   if (loading) return <div className="text-cream/60 text-sm">Loading…</div>;
 
