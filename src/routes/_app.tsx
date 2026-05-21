@@ -9,7 +9,8 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { NotificationsProvider } from "@/hooks/useNotifications";
 import { LanguageProvider, useT } from "@/i18n/LanguageProvider";
 import { LanguageSelector } from "@/components/LanguageSelector";
-import { Search, LogIn, LogOut } from "lucide-react";
+import { GlobalSearch } from "@/components/GlobalSearch";
+import { LogIn, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_app")({
