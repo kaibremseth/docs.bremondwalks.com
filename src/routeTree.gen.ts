@@ -19,6 +19,7 @@ import { Route as AppStatisticsRouteImport } from './routes/_app/statistics'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppCompletedRouteImport } from './routes/_app/completed'
 import { Route as AppCitiesRouteImport } from './routes/_app/cities'
+import { Route as AppAtmosphereRouteImport } from './routes/_app/atmosphere'
 import { Route as AppAddRouteImport } from './routes/_app/add'
 import { Route as AppEditIdRouteImport } from './routes/_app/edit.$id'
 
@@ -71,6 +72,11 @@ const AppCitiesRoute = AppCitiesRouteImport.update({
   path: '/cities',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAtmosphereRoute = AppAtmosphereRouteImport.update({
+  id: '/atmosphere',
+  path: '/atmosphere',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAddRoute = AppAddRouteImport.update({
   id: '/add',
   path: '/add',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/auth': typeof AuthRoute
   '/add': typeof AppAddRoute
+  '/atmosphere': typeof AppAtmosphereRoute
   '/cities': typeof AppCitiesRoute
   '/completed': typeof AppCompletedRoute
   '/settings': typeof AppSettingsRoute
@@ -98,6 +105,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/add': typeof AppAddRoute
+  '/atmosphere': typeof AppAtmosphereRoute
   '/cities': typeof AppCitiesRoute
   '/completed': typeof AppCompletedRoute
   '/settings': typeof AppSettingsRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/_app/add': typeof AppAddRoute
+  '/_app/atmosphere': typeof AppAtmosphereRoute
   '/_app/cities': typeof AppCitiesRoute
   '/_app/completed': typeof AppCompletedRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/add'
+    | '/atmosphere'
     | '/cities'
     | '/completed'
     | '/settings'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
   to:
     | '/auth'
     | '/add'
+    | '/atmosphere'
     | '/cities'
     | '/completed'
     | '/settings'
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/auth'
     | '/_app/add'
+    | '/_app/atmosphere'
     | '/_app/cities'
     | '/_app/completed'
     | '/_app/settings'
@@ -243,6 +255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCitiesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/atmosphere': {
+      id: '/_app/atmosphere'
+      path: '/atmosphere'
+      fullPath: '/atmosphere'
+      preLoaderRoute: typeof AppAtmosphereRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/add': {
       id: '/_app/add'
       path: '/add'
@@ -262,6 +281,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAddRoute: typeof AppAddRoute
+  AppAtmosphereRoute: typeof AppAtmosphereRoute
   AppCitiesRoute: typeof AppCitiesRoute
   AppCompletedRoute: typeof AppCompletedRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -275,6 +295,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAddRoute: AppAddRoute,
+  AppAtmosphereRoute: AppAtmosphereRoute,
   AppCitiesRoute: AppCitiesRoute,
   AppCompletedRoute: AppCompletedRoute,
   AppSettingsRoute: AppSettingsRoute,

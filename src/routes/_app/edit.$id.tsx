@@ -22,6 +22,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTours } from "@/hooks/useTours";
 import { ImageUpload } from "@/components/ImageUpload";
 import { FilmingTipPicker } from "@/components/FilmingTipPicker";
+import { AtmosphereTagPicker } from "@/components/AtmosphereTagPicker";
 import { useServerFn } from "@tanstack/react-start";
 import { completeTourDetails } from "@/lib/tours.functions";
 import { notifyTourEvent } from "@/lib/discord.functions";
@@ -65,7 +66,7 @@ function EditTourPage() {
   const tour = useMemo(() => data?.all.find((t) => t.id === id), [data, id]);
 
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
-  const [tags, setTags] = useState<string>("");
+  const [tags, setTags] = useState<string[]>([]);
   const [filmingTipId, setFilmingTipId] = useState<string | null>(null);
   const [customFilmingTip, setCustomFilmingTip] = useState("");
   const [busy, setBusy] = useState(false);
@@ -73,7 +74,7 @@ function EditTourPage() {
   useEffect(() => {
     if (tour) {
       setThumbnailUrl(tour.thumbnail.startsWith("http") ? tour.thumbnail : null);
-      setTags((tour.atmosphereTags ?? []).join(", "));
+      setTags(tour.atmosphereTags ?? []);
       setFilmingTipId(tour.filmingTipId ?? null);
       setCustomFilmingTip(tour.customFilmingTip ?? "");
     }
@@ -120,7 +121,6 @@ function EditTourPage() {
       duration_min: f.get("duration") ? Number(f.get("duration")) : null,
       steps: f.get("steps") ? Number(f.get("steps")) : null,
       atmosphere_tags: tags
-        .split(",")
         .map((s) => s.trim())
         .filter(Boolean)
         .slice(0, 20),
@@ -265,14 +265,9 @@ function EditTourPage() {
           </div>
 
           <Field label="Atmosphere tags" icon={Tag}>
-            <Input
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-              placeholder="rainy, evening, old town"
-              className="bg-navy/40 border-border/60 h-11 text-cream"
-            />
+            <AtmosphereTagPicker value={tags} onChange={setTags} />
             <div className="text-[11px] text-muted-foreground">
-              Comma-separated. These power the future mood filters.
+              Pick from the shared library or add your own — powers Archive filters.
             </div>
           </Field>
 
