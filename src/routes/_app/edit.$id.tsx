@@ -265,14 +265,9 @@ function EditTourPage() {
           </div>
 
           <Field label="Atmosphere tags" icon={Tag}>
-            <Input
-              value={tags}
-              onChange={(e) => setTags(e.target.value)}
-              placeholder="rainy, evening, old town"
-              className="bg-navy/40 border-border/60 h-11 text-cream"
-            />
+            <AtmosphereTagPicker value={tags} onChange={setTags} />
             <div className="text-[11px] text-muted-foreground">
-              Comma-separated. These power the future mood filters.
+              Pick from the shared library or add your own — powers Archive filters.
             </div>
           </Field>
 
