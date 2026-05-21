@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/sidebar";
 
 import { useAuth } from "@/hooks/useAuth";
+import { useTours } from "@/hooks/useTours";
 
 const baseItems = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard, adminOnly: false },
@@ -40,6 +41,8 @@ export function AppSidebar() {
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { isAdmin } = useAuth();
+  const { data } = useTours();
+  const nextWalk = data?.upcoming?.[0];
   const items = baseItems.filter((i) => !i.adminOnly || isAdmin);
 
   return (
@@ -100,15 +103,17 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      {!collapsed && (
+      {!collapsed && nextWalk && (
         <SidebarFooter className="px-4 pb-6">
           <div className="glass rounded-xl p-4 relative overflow-hidden">
             <div className="absolute -top-10 -right-10 h-24 w-24 rounded-full bg-primary/30 blur-2xl" />
             <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
               Next walk
             </div>
-            <div className="font-display text-lg mt-1 text-cream">Lisbon</div>
-            <div className="text-xs text-muted-foreground">Jun 4 · Portugal</div>
+            <div className="font-display text-lg mt-1 text-cream">{nextWalk.city}</div>
+            <div className="text-xs text-muted-foreground">
+              {new Date(nextWalk.date).toLocaleDateString("en-GB", { day: "numeric", month: "short" })} · {nextWalk.country}
+            </div>
           </div>
         </SidebarFooter>
       )}

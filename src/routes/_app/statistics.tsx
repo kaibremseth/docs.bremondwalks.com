@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
-import { allTours, completedTours, stats } from "@/lib/data";
+import { useTours } from "@/hooks/useTours";
 import { Footprints, Film, Globe2, Clock, MapPin } from "lucide-react";
 
 export const Route = createFileRoute("/_app/statistics")({
@@ -24,6 +24,16 @@ const cityCoords: Record<string, { x: number; y: number }> = {
   Lisbon: { x: 14, y: 72 },
   Copenhagen: { x: 50, y: 28 },
   Florence: { x: 51, y: 63 },
+  Madrid: { x: 22, y: 66 },
+  Barcelona: { x: 30, y: 62 },
+  Berlin: { x: 54, y: 32 },
+  London: { x: 32, y: 32 },
+  Dublin: { x: 22, y: 30 },
+  Athens: { x: 70, y: 72 },
+  Oslo: { x: 50, y: 18 },
+  Stockholm: { x: 58, y: 18 },
+  Helsinki: { x: 68, y: 16 },
+  Warsaw: { x: 66, y: 34 },
 };
 
 function StatBox({
@@ -55,7 +65,17 @@ function StatBox({
 }
 
 function Stats() {
-  const cities = Array.from(new Set(allTours.map((t) => t.city)));
+  const { data } = useTours();
+  const all = data?.all ?? [];
+  const completedTours = data?.completed ?? [];
+
+  const cities = Array.from(new Set(all.map((t) => t.city)));
+  const countries = new Set(all.map((t) => t.country)).size;
+  const totalKm = completedTours.reduce((s, t) => s + (t.distanceKm ?? 0), 0);
+  const walkingHours = Math.round(
+    completedTours.reduce((s, t) => s + (t.durationMin ?? 0), 0) / 60,
+  );
+  const uploadedVideos = completedTours.filter((t) => t.youtube).length;
 
   return (
     <div className="space-y-8">
@@ -66,10 +86,10 @@ function Stats() {
       />
 
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-up">
-        <StatBox icon={Globe2} label="Countries" value={stats.countries} hint="Visited" />
-        <StatBox icon={MapPin} label="Cities filmed" value={stats.cities} hint="Across Europe" />
-        <StatBox icon={Clock} label="Walking hours" value={stats.walkingHours} hint={`${stats.totalKm.toFixed(1)} km on foot`} />
-        <StatBox icon={Film} label="Uploaded videos" value={stats.uploadedVideos} hint="On YouTube in 4K" />
+        <StatBox icon={Globe2} label="Countries" value={countries} hint="Visited" />
+        <StatBox icon={MapPin} label="Cities filmed" value={cities.length} hint="Across Europe" />
+        <StatBox icon={Clock} label="Walking hours" value={walkingHours} hint={`${totalKm.toFixed(1)} km on foot`} />
+        <StatBox icon={Film} label="Uploaded videos" value={uploadedVideos} hint="On YouTube in 4K" />
       </section>
 
       <section className="grid lg:grid-cols-3 gap-5 animate-fade-up" style={{ animationDelay: "100ms" }}>
@@ -90,7 +110,6 @@ function Stats() {
           </div>
 
           <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-border/40 bg-navy/40">
-            {/* Europe silhouette */}
             <svg viewBox="0 0 100 60" className="absolute inset-0 h-full w-full">
               <defs>
                 <radialGradient id="land" cx="50%" cy="50%" r="60%">
@@ -98,19 +117,17 @@ function Stats() {
                   <stop offset="100%" stopColor="oklch(0.17 0.03 255)" />
                 </radialGradient>
               </defs>
-              {/* Stylised continent blob */}
               <path
                 d="M8 30 Q 6 20 14 14 Q 22 6 32 10 Q 40 2 50 8 Q 62 4 72 12 Q 82 14 86 22 Q 92 28 88 36 Q 86 46 78 50 Q 70 56 60 54 Q 52 60 42 56 Q 32 58 24 52 Q 14 50 10 42 Q 6 36 8 30 Z"
                 fill="url(#land)"
                 stroke="oklch(0.72 0.18 50 / 0.25)"
                 strokeWidth="0.3"
               />
-              {/* connection arcs between completed cities */}
               {completedTours.map((t, i) => {
                 const a = cityCoords[t.city];
                 const next = completedTours[(i + 1) % completedTours.length];
                 const b = cityCoords[next.city];
-                if (!a || !b) return null;
+                if (!a || !b || completedTours.length < 2) return null;
                 return (
                   <line
                     key={t.id}
@@ -168,25 +185,29 @@ function Stats() {
             Walking journal
           </div>
           <div className="mt-4 space-y-4">
-            {completedTours.slice(0, 5).map((t) => (
-              <div key={t.id} className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 grid place-items-center text-primary">
-                  <Footprints className="h-4 w-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-sm text-cream truncate">{t.city}</div>
-                  <div className="h-1 bg-navy/60 rounded-full mt-1 overflow-hidden">
-                    <div
-                      className="h-full bg-gradient-to-r from-primary/60 to-primary"
-                      style={{ width: `${((t.distanceKm ?? 0) / 10) * 100}%` }}
-                    />
+            {completedTours.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Ingen fullførte turer ennå.</p>
+            ) : (
+              completedTours.slice(0, 5).map((t) => (
+                <div key={t.id} className="flex items-center gap-3">
+                  <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 grid place-items-center text-primary">
+                    <Footprints className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm text-cream truncate">{t.city}</div>
+                    <div className="h-1 bg-navy/60 rounded-full mt-1 overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-primary/60 to-primary"
+                        style={{ width: `${Math.min(100, ((t.distanceKm ?? 0) / 10) * 100)}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="text-xs text-muted-foreground tabular-nums">
+                    {t.distanceKm ?? 0} km
                   </div>
                 </div>
-                <div className="text-xs text-muted-foreground tabular-nums">
-                  {t.distanceKm} km
-                </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </div>
       </section>
