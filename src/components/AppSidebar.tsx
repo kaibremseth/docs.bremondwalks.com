@@ -26,16 +26,17 @@ import {
 
 import { useAuth } from "@/hooks/useAuth";
 import { useTours } from "@/hooks/useTours";
+import { useT } from "@/i18n/LanguageProvider";
 
 const baseItems = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard, adminOnly: false },
-  { title: "Upcoming Tours", url: "/upcoming", icon: CalendarClock, adminOnly: false },
-  { title: "Completed Tours", url: "/completed", icon: Film, adminOnly: false },
-  { title: "Add Tour", url: "/add", icon: Plus, adminOnly: true },
-  { title: "Cities", url: "/cities", icon: MapPin, adminOnly: false },
-  { title: "Filming Tips", url: "/tips", icon: Lightbulb, adminOnly: false },
-  { title: "Statistics", url: "/statistics", icon: BarChart3, adminOnly: false },
-  { title: "Settings", url: "/settings", icon: Settings, adminOnly: true },
+  { key: "nav.dashboard", url: "/", icon: LayoutDashboard, adminOnly: false },
+  { key: "nav.upcoming", url: "/upcoming", icon: CalendarClock, adminOnly: false },
+  { key: "nav.completed", url: "/completed", icon: Film, adminOnly: false },
+  { key: "nav.add", url: "/add", icon: Plus, adminOnly: true },
+  { key: "nav.cities", url: "/cities", icon: MapPin, adminOnly: false },
+  { key: "nav.tips", url: "/tips", icon: Lightbulb, adminOnly: false },
+  { key: "nav.statistics", url: "/statistics", icon: BarChart3, adminOnly: false },
+  { key: "nav.settings", url: "/settings", icon: Settings, adminOnly: true },
 ];
 
 export function AppSidebar() {
@@ -44,6 +45,7 @@ export function AppSidebar() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { isAdmin } = useAuth();
   const { data } = useTours();
+  const { t } = useT();
   const nextWalk = data?.upcoming?.[0];
   const items = baseItems.filter((i) => !i.adminOnly || isAdmin);
 
@@ -71,7 +73,7 @@ export function AppSidebar() {
       <SidebarContent className="px-2">
         <SidebarGroup>
           <SidebarGroupLabel className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">
-            Studio
+            {t("nav.studio")}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -79,7 +81,7 @@ export function AppSidebar() {
                 const active =
                   item.url === "/" ? path === "/" : path.startsWith(item.url);
                 return (
-                  <SidebarMenuItem key={item.title}>
+                  <SidebarMenuItem key={item.key}>
                     <SidebarMenuButton
                       asChild
                       isActive={active}
@@ -89,7 +91,7 @@ export function AppSidebar() {
                         <item.icon className="h-4 w-4 shrink-0" />
                         {!collapsed && (
                           <span className="text-sm tracking-wide">
-                            {item.title}
+                            {t(item.key)}
                           </span>
                         )}
                         {active && !collapsed && (
@@ -110,7 +112,7 @@ export function AppSidebar() {
           <div className="glass rounded-xl p-4 relative overflow-hidden">
             <div className="absolute -top-10 -right-10 h-24 w-24 rounded-full bg-primary/30 blur-2xl" />
             <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              Next walk
+              {t("nav.nextWalk")}
             </div>
             <div className="font-display text-lg mt-1 text-cream">{nextWalk.city}</div>
             <div className="text-xs text-muted-foreground">
