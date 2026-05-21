@@ -12,7 +12,14 @@ import {
   testDiscord,
 } from "@/lib/discord.functions";
 
-type UpdatePatch = Parameters<typeof updateDiscordSettings>[0] extends { data: infer D } ? D : never;
+type UpdatePatch = {
+  webhook_url?: string | null;
+  enabled?: boolean;
+  post_planned?: boolean;
+  post_completed?: boolean;
+  post_youtube_link?: boolean;
+  post_youtube_new?: boolean;
+};
 import { useAuth } from "@/hooks/useAuth";
 import { useT } from "@/i18n/LanguageProvider";
 
