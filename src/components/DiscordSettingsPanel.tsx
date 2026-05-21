@@ -5,12 +5,14 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { MessageCircle, Send, ShieldCheck, RefreshCw } from "lucide-react";
 import {
   getDiscordSettings,
   updateDiscordSettings,
   testDiscord,
+  notifyNewYouTubeUpload,
 } from "@/lib/discord.functions";
+import { refreshYouTubeFeed } from "@/lib/youtube.functions";
 
 type UpdatePatch = {
   webhook_url?: string | null;
