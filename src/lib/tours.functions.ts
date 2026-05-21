@@ -104,3 +104,27 @@ export const completeTourDetails = createServerFn({ method: "POST" })
     if (error) throw error;
     return { success: true };
   });
+
+// ---- Update only the filming tip on a tour (any status) ----
+const TipUpdateSchema = z.object({
+  id: z.string().uuid(),
+  filming_tip_id: z.string().uuid().nullable(),
+  custom_filming_tip: z.string().max(2000).nullable(),
+});
+
+export const updateTourFilmingTip = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => TipUpdateSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    await ensureAdmin(context.userId);
+    const { error } = await supabaseAdmin
+      .from("tours")
+      .update({
+        filming_tip_id: data.filming_tip_id,
+        custom_filming_tip: data.custom_filming_tip,
+      })
+      .eq("id", data.id);
+    if (error) throw error;
+    return { success: true };
+  });
+
