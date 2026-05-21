@@ -5,6 +5,8 @@ import { FeaturedLatestWalk } from "@/components/FeaturedLatestWalk";
 import { EuropeMap } from "@/components/EuropeMap";
 import { useTours } from "@/hooks/useTours";
 import { useYouTube } from "@/hooks/useYouTube";
+import { RandomFilmingTip } from "@/components/RandomFilmingTip";
+
 import { useAuth } from "@/hooks/useAuth";
 import { useT } from "@/i18n/LanguageProvider";
 import heroImg from "@/assets/hero.jpg";
