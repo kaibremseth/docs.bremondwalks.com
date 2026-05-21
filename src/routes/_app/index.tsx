@@ -150,24 +150,28 @@ function Dashboard() {
           </div>
         )}
 
-        <div className="rounded-2xl glass p-6">
-          <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{t("dash.recentUploads")}</div>
-          <ul className="mt-4 space-y-3">
-            {completed.slice(0, 4).map((tour) => (
-              <li key={tour.id} className="flex items-center gap-3 group cursor-pointer">
-                <div className="relative h-12 w-16 rounded-lg overflow-hidden border border-border/40 shrink-0">
-                  <img src={tour.thumbnail} alt={tour.city} loading="lazy" width={1280} height={768}
-                    className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm text-cream truncate group-hover:text-primary transition-colors">{tour.title}</div>
-                  <div className="text-[11px] text-muted-foreground">{tour.city} · {tour.distanceKm} km</div>
-                </div>
-                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
-              </li>
-            ))}
-          </ul>
+        <div className="space-y-5">
+          <div className="rounded-2xl glass p-6">
+            <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{t("dash.recentUploads")}</div>
+            <ul className="mt-4 space-y-3">
+              {completed.slice(0, 4).map((tour) => (
+                <li key={tour.id} className="flex items-center gap-3 group cursor-pointer">
+                  <div className="relative h-12 w-16 rounded-lg overflow-hidden border border-border/40 shrink-0">
+                    <img src={tour.thumbnail} alt={tour.city} loading="lazy" width={1280} height={768}
+                      className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm text-cream truncate group-hover:text-primary transition-colors">{tour.title}</div>
+                    <div className="text-[11px] text-muted-foreground">{tour.city} · {tour.distanceKm} km</div>
+                  </div>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <RandomFilmingTip />
         </div>
+
       </section>
 
       {all.length > 0 && (
