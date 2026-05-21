@@ -94,7 +94,7 @@ function Dashboard() {
         </div>
       </section>
 
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-up" style={{ animationDelay: "100ms" }}>
+      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4 animate-fade-up" style={{ animationDelay: "100ms" }}>
         {statCards.map((s) => (
           <div key={s.label} className="relative glass rounded-2xl p-5 hover:border-primary/30 transition-colors overflow-hidden">
             <div className="absolute -top-8 -right-8 h-24 w-24 rounded-full bg-primary/10 blur-2xl" />
