@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useTours } from "@/hooks/useTours";
 import { cityImages } from "@/lib/data";
 import { MapPin } from "lucide-react";
+import { useT } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/_app/cities")({
   head: () => ({
