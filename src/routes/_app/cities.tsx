@@ -17,6 +17,7 @@ export const Route = createFileRoute("/_app/cities")({
 
 function Cities() {
   const { data, isLoading } = useTours();
+  const { t } = useT();
   const all = data?.all ?? [];
 
   const grouped = Array.from(
@@ -31,14 +32,14 @@ function Cities() {
   return (
     <div>
       <PageHeader
-        eyebrow="Atlas"
-        title="Cities"
-        subtitle="Every European city in the BremondWalks atlas."
+        eyebrow={t("cities.eyebrow")}
+        title={t("cities.title")}
+        subtitle={t("cities.sub")}
       />
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Laster byer…</p>
+        <p className="text-sm text-muted-foreground">{t("cities.loading")}</p>
       ) : grouped.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Ingen byer ennå.</p>
+        <p className="text-sm text-muted-foreground">{t("cities.empty")}</p>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 animate-fade-up">
           {grouped.map(([city, tours]) => {
@@ -68,7 +69,7 @@ function Cities() {
                   </div>
                   <h3 className="font-display text-3xl text-cream mt-1">{city}</h3>
                   <div className="text-xs text-muted-foreground mt-1">
-                    {completed} filmed · {tours.length - completed} planned
+                    {completed} {t("cities.filmed")} · {tours.length - completed} {t("cities.planned")}
                   </div>
                 </div>
               </div>
