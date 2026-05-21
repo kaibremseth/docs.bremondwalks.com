@@ -136,60 +136,60 @@ function AddTour() {
   return (
     <div>
       <PageHeader
-        eyebrow="New entry"
-        title="Add a tour"
-        subtitle="Capture a planned walk or archive a completed one."
+        eyebrow={t("add.eyebrow")}
+        title={t("add.title")}
+        subtitle={t("add.sub")}
       />
 
       <form className="grid lg:grid-cols-3 gap-6 animate-fade-up" onSubmit={onSubmit}>
         <div className="lg:col-span-2 glass-strong rounded-2xl p-6 md:p-8 space-y-5">
-          <Field label="Tour title">
+          <Field label={t("add.tourTitle")}>
             <Input name="title" required placeholder="e.g. Prague Bridges After Midnight"
               className="bg-navy/40 border-border/60 h-11 text-cream" />
           </Field>
 
           <div className="grid md:grid-cols-2 gap-5">
-            <Field label="Date" icon={Calendar}>
+            <Field label={t("add.date")} icon={Calendar}>
               <Input name="date" type="date" required className="bg-navy/40 border-border/60 h-11 text-cream" />
             </Field>
-            <Field label="Status">
+            <Field label={t("add.status")}>
               <Select value={status} onValueChange={(v) => setStatus(v as "Planned" | "Completed")}>
                 <SelectTrigger className="bg-navy/40 border-border/60 h-11 text-cream">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Planned">Planned</SelectItem>
-                  <SelectItem value="Completed">Completed</SelectItem>
+                  <SelectItem value="Planned">{t("add.statusPlanned")}</SelectItem>
+                  <SelectItem value="Completed">{t("add.statusCompleted")}</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
           </div>
 
           <div className="grid md:grid-cols-2 gap-5">
-            <Field label="City" icon={MapPin}>
+            <Field label={t("add.city")} icon={MapPin}>
               <Input name="city" required placeholder="Prague" className="bg-navy/40 border-border/60 h-11 text-cream" />
             </Field>
-            <Field label="Country">
+            <Field label={t("add.country")}>
               <Input name="country" required placeholder="Czechia" className="bg-navy/40 border-border/60 h-11 text-cream" />
             </Field>
           </div>
 
-          <Field label="Notes">
-            <Textarea name="notes" rows={4} placeholder="Route, atmosphere, what makes this walk special…"
+          <Field label={t("add.notes")}>
+            <Textarea name="notes" rows={4} placeholder={t("add.notesPlaceholder")}
               className="bg-navy/40 border-border/60 text-cream resize-none" />
           </Field>
 
           {status === "Completed" && (
             <div className="grid md:grid-cols-3 gap-5 pt-2 animate-fade-up">
-              <Field label="YouTube link" icon={Youtube}>
+              <Field label={t("add.youtube")} icon={Youtube}>
                 <Input name="youtube" placeholder="https://youtube.com/…"
                   className="bg-navy/40 border-border/60 h-11 text-cream" />
               </Field>
-              <Field label="Distance (km)" icon={Footprints}>
+              <Field label={t("add.distance")} icon={Footprints}>
                 <Input name="distance" type="number" step="0.1" placeholder="6.8"
                   className="bg-navy/40 border-border/60 h-11 text-cream" />
               </Field>
-              <Field label="Duration (min)" icon={Clock}>
+              <Field label={t("add.duration")} icon={Clock}>
                 <Input name="duration" type="number" placeholder="92"
                   className="bg-navy/40 border-border/60 h-11 text-cream" />
               </Field>
@@ -199,11 +199,11 @@ function AddTour() {
           <div className="flex justify-end gap-3 pt-4">
             <button type="button" onClick={() => navigate({ to: "/" })}
               className="rounded-full px-5 py-2.5 text-sm text-cream/80 hover:text-cream transition-colors">
-              Cancel
+              {t("common.cancel")}
             </button>
             <button type="submit" disabled={busy}
               className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-sm font-medium hover:shadow-[0_0_30px_oklch(0.72_0.18_50/0.5)] transition-all disabled:opacity-60">
-              {busy ? "Lagrer…" : "Save tour"}
+              {busy ? t("common.saving") : t("add.save")}
             </button>
           </div>
         </div>
@@ -211,35 +211,31 @@ function AddTour() {
         <div className="space-y-5">
           <div className="glass rounded-2xl p-6">
             <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              Thumbnail
+              {t("add.thumbnail")}
             </Label>
             <div className="mt-3">
               <ImageUpload
                 bucket="tour-thumbnails"
                 value={thumbnailUrl}
                 onChange={setThumbnailUrl}
-                label="Last opp egen thumbnail"
+                label={t("add.uploadThumbnail")}
               />
             </div>
             <div className="text-[11px] text-muted-foreground mt-2 text-center">
-              Hvis tom brukes auto-bilde basert på by.
+              {t("add.thumbnailHint")}
             </div>
           </div>
 
           <div className="glass rounded-2xl p-6">
             <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              Filming tip
+              {t("add.filmingTip")}
             </div>
-            <p className="mt-2 text-sm text-cream/80 leading-relaxed">
-              Shoot between <span className="text-primary">21:30 and 23:00</span> —
-              ember street lamps warm the navy sky, foot traffic thins, and
-              cobblestones reflect the right way.
-            </p>
+            <p className="mt-2 text-sm text-cream/80 leading-relaxed">{t("add.tipBody")}</p>
             <Link
               to="/tips"
               className="mt-3 inline-block text-[11px] uppercase tracking-[0.2em] text-primary hover:text-primary/80"
             >
-              Se alle tips →
+              {t("add.seeAllTips")}
             </Link>
           </div>
         </div>
