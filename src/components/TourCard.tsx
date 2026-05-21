@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Tour } from "@/lib/data";
+import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { useDeleteTour } from "@/hooks/useDeleteTour";
 import { useWeather } from "@/hooks/useWeather";
@@ -18,6 +19,8 @@ import {
   Footprints,
   Clock,
   Trash2,
+  AlertTriangle,
+  Pencil,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -118,6 +121,7 @@ function TourWeather({ tour }: { tour: Tour }) {
 
 export function TourCard({ tour }: { tour: Tour }) {
   const completed = tour.status === "Completed";
+  const pending = tour.status === "Pending Details";
   const { isAdmin, isAdminLoading, user } = useAuth();
   const { mutate: deleteTour, isPending } = useDeleteTour();
   const [open, setOpen] = useState(false);
@@ -136,21 +140,27 @@ export function TourCard({ tour }: { tour: Tour }) {
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
 
         {/* Status pill */}
-        <div className="absolute top-3 left-3">
+        <div className="absolute top-3 left-3 flex gap-2">
           <Badge
             variant="outline"
             className={
-              completed
+              pending
+                ? "border-amber-400/60 bg-amber-500/15 backdrop-blur text-amber-200 text-[10px] uppercase tracking-[0.2em]"
+                : completed
                 ? "border-cream/30 bg-ink/60 backdrop-blur text-cream text-[10px] uppercase tracking-[0.2em]"
                 : "border-primary/50 bg-primary/15 backdrop-blur text-primary text-[10px] uppercase tracking-[0.2em]"
             }
           >
             <span
               className={`mr-1.5 inline-block h-1.5 w-1.5 rounded-full ${
-                completed ? "bg-cream" : "bg-primary shadow-[0_0_8px_var(--ember)]"
+                pending
+                  ? "bg-amber-300 shadow-[0_0_8px_rgba(252,211,77,0.7)]"
+                  : completed
+                  ? "bg-cream"
+                  : "bg-primary shadow-[0_0_8px_var(--ember)]"
               }`}
             />
-            {tour.status}
+            {pending ? "Needs Details" : tour.status}
           </Badge>
         </div>
 
