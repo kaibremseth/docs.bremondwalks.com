@@ -66,7 +66,7 @@ function EditTourPage() {
   const tour = useMemo(() => data?.all.find((t) => t.id === id), [data, id]);
 
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
-  const [tags, setTags] = useState<string>("");
+  const [tags, setTags] = useState<string[]>([]);
   const [filmingTipId, setFilmingTipId] = useState<string | null>(null);
   const [customFilmingTip, setCustomFilmingTip] = useState("");
   const [busy, setBusy] = useState(false);
