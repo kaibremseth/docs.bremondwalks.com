@@ -2,8 +2,10 @@ import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Lightbulb, Shuffle } from "lucide-react";
 import { useFilmingTips } from "@/hooks/useFilmingTips";
+import { useT } from "@/i18n/LanguageProvider";
 
 export function RandomFilmingTip() {
+  const { t } = useT();
   const { data: tips = [], isLoading } = useFilmingTips();
 
   const tip = useMemo(() => {
@@ -25,15 +27,15 @@ export function RandomFilmingTip() {
     return (
       <div className="rounded-2xl glass p-6 text-center">
         <Lightbulb className="h-7 w-7 text-primary/70 mx-auto mb-2" />
-        <div className="text-sm text-cream">No filming tips yet</div>
+        <div className="text-sm text-cream">{t("tips.randomEmptyTitle")}</div>
         <p className="text-xs text-muted-foreground mt-1 max-w-xs mx-auto">
-          The tip of the day will live here once the library is seeded.
+          {t("tips.randomEmptyBody")}
         </p>
         <Link
           to="/tips"
           className="mt-4 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-primary hover:text-primary/80"
         >
-          Add a tip
+          {t("tips.addATip")}
         </Link>
       </div>
     );
@@ -45,7 +47,7 @@ export function RandomFilmingTip() {
       <div className="relative">
         <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.3em] text-primary/90">
           <span className="flex items-center gap-1.5">
-            <Shuffle className="h-3 w-3" /> Tip of the day
+            <Shuffle className="h-3 w-3" /> {t("tips.tipOfTheDay")}
           </span>
           {tip.category && <span className="text-muted-foreground">{tip.category}</span>}
         </div>
@@ -55,7 +57,7 @@ export function RandomFilmingTip() {
           to="/tips"
           className="mt-4 inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] text-primary hover:text-primary/80"
         >
-          Browse all tips
+          {t("tips.browseAll")}
         </Link>
       </div>
     </div>
