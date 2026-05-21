@@ -95,7 +95,7 @@ function Stats() {
           <EuropeMap tours={all} emptyLabel={t("stats.noTours")} />
         </div>
 
-        </div>
+
 
         <div className="glass rounded-2xl p-6">
           <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
