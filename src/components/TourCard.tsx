@@ -2,11 +2,18 @@ import { useState } from "react";
 import type { Tour } from "@/lib/data";
 import { useAuth } from "@/hooks/useAuth";
 import { useDeleteTour } from "@/hooks/useDeleteTour";
+import { useWeather } from "@/hooks/useWeather";
 import {
   MapPin,
   Calendar,
   Cloud,
-  Moon,
+  Sun,
+  CloudRain,
+  CloudSnow,
+  CloudLightning,
+  CloudFog,
+  Wind,
+  Droplets,
   Play,
   Footprints,
   Clock,
@@ -25,10 +32,89 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-function WeatherIcon({ kind }: { kind?: Tour["weatherIcon"] }) {
-  if (kind === "cloud") return <Cloud className="h-3.5 w-3.5" />;
-  return <Moon className="h-3.5 w-3.5" />;
+function WeatherGlyph({ kind, className }: { kind: string; className?: string }) {
+  const cls = className ?? "h-3.5 w-3.5";
+  switch (kind) {
+    case "sun":
+      return <Sun className={cls} />;
+    case "rain":
+      return <CloudRain className={cls} />;
+    case "snow":
+      return <CloudSnow className={cls} />;
+    case "storm":
+      return <CloudLightning className={cls} />;
+    case "fog":
+      return <CloudFog className={cls} />;
+    default:
+      return <Cloud className={cls} />;
+  }
 }
+
+function TourWeather({ tour }: { tour: Tour }) {
+  const { data, isLoading, isError } = useWeather(tour.city, tour.country, tour.date);
+
+  if (isLoading) {
+    return (
+      <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 text-[10px] text-muted-foreground animate-pulse">
+        Loading weather…
+      </div>
+    );
+  }
+  if (isError || !data) {
+    return (
+      <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 text-[10px] text-muted-foreground">
+        Weather forecast not available yet.
+      </div>
+    );
+  }
+  if (data.status === "too_far") {
+    return (
+      <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 text-[10px] text-muted-foreground">
+        Weather forecast not available yet.
+      </div>
+    );
+  }
+  if (data.status === "not_found") {
+    return (
+      <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 text-[10px] text-muted-foreground">
+        Weather location not found.
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 space-y-1.5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 text-cream/90">
+          <WeatherGlyph kind={data.icon} className="h-4 w-4 text-primary" />
+          <span className="text-sm font-medium">
+            {data.tempMax}° / {data.tempMin}°
+          </span>
+          <span className="text-[10px] uppercase tracking-[0.15em] text-cream/60">
+            {data.condition}
+          </span>
+        </div>
+        <span className="text-[10px] text-muted-foreground">
+          {new Date(data.date).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+          })}
+        </span>
+      </div>
+      <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <Wind className="h-3 w-3" /> {data.windKmh} km/h
+        </span>
+        {data.precipitationChance !== null && (
+          <span className="flex items-center gap-1">
+            <Droplets className="h-3 w-3" /> {data.precipitationChance}%
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 
 export function TourCard({ tour }: { tour: Tour }) {
   const completed = tour.status === "Completed";
