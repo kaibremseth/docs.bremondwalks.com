@@ -8,6 +8,7 @@ type AuthCtx = {
   session: Session | null;
   user: User | null;
   isAdmin: boolean;
+  isAdminLoading: boolean;
   loading: boolean;
   signOut: () => Promise<void>;
 };
@@ -16,6 +17,7 @@ const Ctx = createContext<AuthCtx>({
   session: null,
   user: null,
   isAdmin: false,
+  isAdminLoading: true,
   loading: true,
   signOut: async () => {},
 });
@@ -24,13 +26,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isAdminLoading, setIsAdminLoading] = useState(true);
   const checkAdmin = useServerFn(checkAdminStatus);
 
   useEffect(() => {
     async function refreshAdmin(s: Session | null) {
       setSession(s);
+      setIsAdminLoading(!!s?.user);
       if (!s?.user) {
         setIsAdmin(false);
+        setIsAdminLoading(false);
         setLoading(false);
         return;
       }
@@ -41,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         setIsAdmin(false);
       } finally {
+        setIsAdminLoading(false);
         setLoading(false);
       }
     }
@@ -49,9 +55,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(s);
       if (s?.user) {
         setLoading(true);
+        setIsAdminLoading(true);
         setTimeout(() => refreshAdmin(s), 0);
       } else {
         setIsAdmin(false);
+        setIsAdminLoading(false);
         setLoading(false);
       }
     });
@@ -69,6 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         session,
         user: session?.user ?? null,
         isAdmin,
+        isAdminLoading,
         loading,
         signOut: async () => {
           await supabase.auth.signOut();
