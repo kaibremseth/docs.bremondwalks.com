@@ -94,6 +94,37 @@ export function DiscordSettingsPanel() {
     }
   }
 
+  async function runRefresh() {
+    setRefreshing(true);
+    try {
+      const result = await refreshFn();
+      await qc.invalidateQueries({ queryKey: ["youtube"] });
+      const latest = result.videos?.[0];
+      if (latest) {
+        // Server-side dedupe via last_seen_video_id ensures we only post truly new uploads.
+        await notifyFn({
+          data: {
+            id: latest.id,
+            title: latest.title,
+            url: latest.url,
+            thumbnail: latest.thumbnail ?? null,
+            publishedAt: latest.publishedAt ?? null,
+          },
+        });
+      }
+      toast.success(
+        latest
+          ? `Refreshed · latest: ${latest.title.slice(0, 60)}`
+          : "Refreshed YouTube feed",
+      );
+    } catch (err) {
+      toast.error(`YouTube refresh failed: ${(err as Error).message}`);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+
   return (
     <div className="glass-strong rounded-2xl p-6 md:p-8 mt-6">
       <div className="flex items-center gap-3 mb-1">
