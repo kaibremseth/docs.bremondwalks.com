@@ -21,6 +21,8 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { useT } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
 import { notifyTourEvent } from "@/lib/discord.functions";
+import { FilmingTipPicker } from "@/components/FilmingTipPicker";
+
 
 export const Route = createFileRoute("/_app/add")({
   head: () => ({
