@@ -12,6 +12,9 @@ import {
   MapPin,
   Sparkles,
   Plus,
+  Footprints,
+  Clock,
+  Youtube,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_app/")({
@@ -36,11 +39,19 @@ function Dashboard() {
   const all = data?.all ?? [];
   const next = upcoming[0];
 
+  const totalKm = completed.reduce((s, t) => s + (t.distanceKm ?? 0), 0);
+  const totalMin = completed.reduce((s, t) => s + (t.durationMin ?? 0), 0);
+  const totalHours = Math.round(totalMin / 60);
+  const videoCount = completed.filter((t) => !!t.youtube).length;
+
   const statCards = [
     { label: "Upcoming", value: upcoming.length, icon: Compass, hint: "Planned walks" },
     { label: "Completed", value: completed.length, icon: Film, hint: "Published tours" },
     { label: "Cities", value: new Set(all.map((t) => t.city)).size, icon: MapPin, hint: "Filmed in" },
     { label: "Countries", value: new Set(all.map((t) => t.country)).size, icon: Globe2, hint: "Across Europe" },
+    { label: "Total km", value: totalKm.toFixed(1), icon: Footprints, hint: "On foot" },
+    { label: "Videos", value: videoCount, icon: Youtube, hint: "On YouTube" },
+    { label: "Hours filmed", value: totalHours, icon: Clock, hint: `${totalMin} min total` },
   ];
 
   return (
@@ -83,7 +94,7 @@ function Dashboard() {
         </div>
       </section>
 
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-up" style={{ animationDelay: "100ms" }}>
+      <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4 animate-fade-up" style={{ animationDelay: "100ms" }}>
         {statCards.map((s) => (
           <div key={s.label} className="relative glass rounded-2xl p-5 hover:border-primary/30 transition-colors overflow-hidden">
             <div className="absolute -top-8 -right-8 h-24 w-24 rounded-full bg-primary/10 blur-2xl" />
