@@ -100,6 +100,10 @@ function Dashboard() {
         </div>
       </section>
 
+      <FeaturedLatestWalk tour={completed[0]} />
+
+
+
       <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4 animate-fade-up" style={{ animationDelay: "100ms" }}>
         {statCards.map((s) => (
           <div key={s.label} className="relative glass rounded-2xl p-5 hover:border-primary/30 transition-colors overflow-hidden">
