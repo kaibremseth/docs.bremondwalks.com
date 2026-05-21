@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      discord_settings: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          last_seen_video_id: string | null
+          post_completed: boolean
+          post_planned: boolean
+          post_youtube_link: boolean
+          post_youtube_new: boolean
+          updated_at: string
+          webhook_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_seen_video_id?: string | null
+          post_completed?: boolean
+          post_planned?: boolean
+          post_youtube_link?: boolean
+          post_youtube_new?: boolean
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_seen_video_id?: string | null
+          post_completed?: boolean
+          post_planned?: boolean
+          post_youtube_link?: boolean
+          post_youtube_new?: boolean
+          updated_at?: string
+          webhook_url?: string | null
+        }
+        Relationships: []
+      }
       filming_tips: {
         Row: {
           category: string
