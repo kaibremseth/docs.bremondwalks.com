@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
+import { useNotifications } from "@/hooks/useNotifications";
 
 export const Route = createFileRoute("/_app/add")({
   head: () => ({
@@ -51,6 +52,7 @@ function AddTour() {
   const { user, isAdmin, loading } = useAuth();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { addNotification } = useNotifications();
   const [status, setStatus] = useState<"Planned" | "Completed">("Planned");
   const [busy, setBusy] = useState(false);
 
@@ -92,11 +94,13 @@ function AddTour() {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const title = String(f.get("title") ?? "");
+    const city = String(f.get("city") ?? "");
     setBusy(true);
     try {
       const { error } = await supabase.from("tours").insert({
-        title: String(f.get("title") ?? ""),
-        city: String(f.get("city") ?? ""),
+        title,
+        city,
         country: String(f.get("country") ?? ""),
         tour_date: String(f.get("date") ?? ""),
         status,
@@ -107,6 +111,19 @@ function AddTour() {
       });
       if (error) throw error;
       toast.success("Tur lagret i arkivet.");
+      addNotification(
+        status === "Completed"
+          ? {
+              kind: "tour_completed",
+              title: "Tur fullført",
+              body: `${title} (${city}) er lagt til i arkivet.`,
+            }
+          : {
+              kind: "tour_added",
+              title: "Ny tur planlagt",
+              body: `${title} i ${city} er lagt til.`,
+            },
+      );
       qc.invalidateQueries({ queryKey: ["tours"] });
       navigate({ to: status === "Completed" ? "/completed" : "/upcoming" });
     } catch (err) {

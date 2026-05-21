@@ -115,7 +115,7 @@ export function TourCard({ tour }: { tour: Tour }) {
                     Avbryt
                   </AlertDialogCancel>
                   <AlertDialogAction
-                    onClick={() => deleteTour(tour.id)}
+                    onClick={() => deleteTour({ id: tour.id, title: tour.title, city: tour.city })}
                     disabled={isPending}
                     className="bg-red-500/80 text-white hover:bg-red-500 border-none"
                   >
