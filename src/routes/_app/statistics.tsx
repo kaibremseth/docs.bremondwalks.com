@@ -58,17 +58,7 @@ function Stats() {
   );
   const uploadedVideos = completedTours.filter((t) => !!t.youtube).length;
 
-  const coords = useCityCoords(all.map((t) => ({ city: t.city, country: t.country })));
-  const positioned = all
-    .map((t) => {
-      const p = coords[`${t.city}|${t.country}`];
-      if (!p) return null;
-      const { x, y } = projectEurope(p);
-      return { tour: t, x, y };
-    })
-    .filter((v): v is { tour: typeof all[number]; x: number; y: number } => !!v);
 
-  const completedPositions = positioned.filter((p) => p.tour.status === "Completed");
 
   return (
     <div className="space-y-8">
