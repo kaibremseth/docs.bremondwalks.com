@@ -4,6 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LanguageSelector } from "@/components/LanguageSelector";
+import { DiscordSettingsPanel } from "@/components/DiscordSettingsPanel";
 import { useT } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/_app/settings")({
@@ -115,6 +116,8 @@ function Settings() {
           </div>
         </div>
       </div>
+
+      <DiscordSettingsPanel />
     </div>
   );
 }
