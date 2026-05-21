@@ -31,7 +31,9 @@ export function useYouTube() {
   const query = useQuery({
     queryKey: ["youtube", "bremondwalks"],
     queryFn: () => fn(),
-    staleTime: 1000 * 60 * 10,
+    staleTime: 1000 * 60 * 2,
+    refetchInterval: 1000 * 60 * 5,
+    refetchOnWindowFocus: true,
     retry: 1,
   });
 
