@@ -20,7 +20,7 @@ export type Tour = {
   date: string;
   city: string;
   country: string;
-  status: "Planned" | "Completed";
+  status: "Planned" | "Completed" | "Pending Details";
   notes: string;
   thumbnail: string;
   weather?: string;
