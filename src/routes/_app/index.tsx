@@ -168,6 +168,32 @@ function Dashboard() {
         </div>
       </section>
 
+      {all.length > 0 && (
+        <section className="animate-fade-up" style={{ animationDelay: "220ms" }}>
+          <div className="glass-strong rounded-2xl p-4 md:p-6 ambient-shadow">
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.3em] text-primary/90">Atlas</div>
+                <h3 className="font-display text-2xl text-cream mt-1">Across Europe</h3>
+              </div>
+              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_var(--ember)]" />
+                  Filmed
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-cream/60" />
+                  Planned
+                </span>
+              </div>
+            </div>
+            <EuropeMap tours={all} emptyLabel="No tours mapped yet" />
+          </div>
+        </section>
+      )}
+
+
+
       {isAdmin && pending.length > 0 && (
         <section className="animate-fade-up" style={{ animationDelay: "250ms" }}>
           <div className="glass-strong rounded-2xl p-6 border border-amber-400/30">
