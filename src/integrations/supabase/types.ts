@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      atmosphere_tags: {
+        Row: {
+          created_at: string
+          id: string
+          label: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          label: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          label?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       discord_settings: {
         Row: {
           created_at: string
