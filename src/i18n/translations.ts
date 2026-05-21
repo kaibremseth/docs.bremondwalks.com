@@ -94,6 +94,27 @@ const en: Dict = {
   "completed.eyebrow": "Archive",
   "completed.title": "Completed tours",
   "completed.sub": "Every walk filmed and uploaded — the full European library.",
+  "completed.emptyTitle": "No completed walks yet.",
+  "completed.emptyBody":
+    "Completed walks will appear here after you finish tour details.",
+  "completed.noMatches": "No walks match these filters yet.",
+
+  // Filters (shared)
+  "filters.title": "Atmosphere & filters",
+  "filters.reset": "Reset",
+  "filters.allCountries": "All countries",
+  "filters.allCities": "All cities",
+  "filters.allStatus": "All status",
+  "filters.anyLength": "Any length",
+  "filters.short": "Short (< 30m)",
+  "filters.medium": "Medium (30-60m)",
+  "filters.long": "Long (60m+)",
+
+  // Settings — atmosphere management
+  "settings.atmosphere": "Manage atmosphere tags",
+  "settings.atmosphereDesc":
+    "Create, rename and remove the mood tags shared across Add Tour, Edit Tour, the Featured walk and Archive filters.",
+  "settings.openAtmosphere": "Open atmosphere library",
 
   // Cities
   "cities.eyebrow": "Atlas",
