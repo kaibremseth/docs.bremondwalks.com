@@ -264,18 +264,17 @@ function AddTour() {
             </div>
           </div>
 
-          <div className="glass rounded-2xl p-6">
-            <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              {t("add.filmingTip")}
-            </div>
-            <p className="mt-2 text-sm text-cream/80 leading-relaxed">{t("add.tipBody")}</p>
-            <Link
-              to="/tips"
-              className="mt-3 inline-block text-[11px] uppercase tracking-[0.2em] text-primary hover:text-primary/80"
-            >
-              {t("add.seeAllTips")}
-            </Link>
-          </div>
+          {status === "Planned" && (
+            <FilmingTipPicker
+              tipId={filmingTipId}
+              custom={customFilmingTip}
+              onChange={({ tipId, custom }) => {
+                setFilmingTipId(tipId);
+                setCustomFilmingTip(custom);
+              }}
+            />
+          )}
+
         </div>
       </form>
     </div>
