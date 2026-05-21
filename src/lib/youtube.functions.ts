@@ -12,6 +12,32 @@ export type YouTubeVideo = {
 // Cache resolved channel IDs in memory per worker instance.
 const channelIdCache = new Map<string, string>();
 
+async function tryResolveFromUrl(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+        "accept-language": "en-US,en;q=0.9",
+      },
+    });
+    if (!res.ok) {
+      console.warn(`[youtube] resolve page ${url} returned ${res.status}`);
+      return null;
+    }
+    const html = await res.text();
+    const match =
+      html.match(/"channelId":"(UC[\w-]{20,})"/) ||
+      html.match(/"externalId":"(UC[\w-]{20,})"/) ||
+      html.match(/channel\/(UC[\w-]{20,})/) ||
+      html.match(/<meta itemprop="(?:channelId|identifier)" content="(UC[\w-]{20,})"/);
+    return match ? match[1] : null;
+  } catch (err) {
+    console.warn(`[youtube] resolve page ${url} threw`, err);
+    return null;
+  }
+}
+
 async function resolveChannelId(handleOrId: string): Promise<string> {
   const raw = handleOrId.trim();
   if (/^UC[\w-]{20,}$/.test(raw)) return raw;
@@ -20,26 +46,26 @@ async function resolveChannelId(handleOrId: string): Promise<string> {
   if (cached) return cached;
 
   const handle = raw.startsWith("@") ? raw : `@${raw}`;
-  const res = await fetch(`https://www.youtube.com/${encodeURIComponent(handle)}`, {
-    headers: {
-      "user-agent":
-        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
-      "accept-language": "en-US,en;q=0.9",
-    },
-  });
-  if (!res.ok) {
-    throw new Error(`YouTube channel page returned ${res.status}`);
+  const bare = handle.slice(1);
+
+  // Try multiple URL forms — modern handle page, /about, and legacy /c/ + /user/.
+  const candidates = [
+    `https://www.youtube.com/${encodeURIComponent(handle)}`,
+    `https://www.youtube.com/${encodeURIComponent(handle)}/about`,
+    `https://www.youtube.com/c/${encodeURIComponent(bare)}`,
+    `https://www.youtube.com/user/${encodeURIComponent(bare)}`,
+  ];
+
+  for (const url of candidates) {
+    const id = await tryResolveFromUrl(url);
+    if (id) {
+      channelIdCache.set(raw.toLowerCase(), id);
+      console.log(`[youtube] resolved ${handle} → ${id} via ${url}`);
+      return id;
+    }
   }
-  const html = await res.text();
-  const match =
-    html.match(/"channelId":"(UC[\w-]{20,})"/) ||
-    html.match(/channel\/(UC[\w-]{20,})/) ||
-    html.match(/"externalId":"(UC[\w-]{20,})"/);
-  if (!match) {
-    throw new Error("Could not resolve YouTube channel ID from handle.");
-  }
-  channelIdCache.set(raw.toLowerCase(), match[1]);
-  return match[1];
+
+  throw new Error(`Could not resolve YouTube channel ID for ${handle}.`);
 }
 
 function pick(xml: string, tag: string, after = 0): { value: string; end: number } | null {
