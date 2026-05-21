@@ -110,18 +110,18 @@ function AddTour() {
         duration_min: status === "Completed" && f.get("duration") ? Number(f.get("duration")) : null,
       });
       if (error) throw error;
-      toast.success("Tur lagret i arkivet.");
+      toast.success(t("add.savedToast"));
       addNotification(
         status === "Completed"
           ? {
               kind: "tour_completed",
-              title: "Tur fullført",
-              body: `${title} (${city}) er lagt til i arkivet.`,
+              title: t("add.notif.completedTitle"),
+              body: t("add.notif.completedBody", { title, city }),
             }
           : {
               kind: "tour_added",
-              title: "Ny tur planlagt",
-              body: `${title} i ${city} er lagt til.`,
+              title: t("add.notif.plannedTitle"),
+              body: t("add.notif.plannedBody", { title, city }),
             },
       );
       qc.invalidateQueries({ queryKey: ["tours"] });
