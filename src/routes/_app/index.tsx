@@ -35,24 +35,25 @@ export const Route = createFileRoute("/_app/")({
 function Dashboard() {
   const { data } = useTours();
   const { isAdmin } = useAuth();
+  const { t } = useT();
   const upcoming = data?.upcoming ?? [];
   const completed = data?.completed ?? [];
   const all = data?.all ?? [];
   const next = upcoming[0];
 
-  const totalKm = completed.reduce((s, t) => s + (t.distanceKm ?? 0), 0);
-  const totalMin = completed.reduce((s, t) => s + (t.durationMin ?? 0), 0);
+  const totalKm = completed.reduce((s, tour) => s + (tour.distanceKm ?? 0), 0);
+  const totalMin = completed.reduce((s, tour) => s + (tour.durationMin ?? 0), 0);
   const totalHours = Math.round(totalMin / 60);
-  const videoCount = completed.filter((t) => !!t.youtube).length;
+  const videoCount = completed.filter((tour) => !!tour.youtube).length;
 
   const statCards = [
-    { label: "Upcoming", value: upcoming.length, icon: Compass, hint: "Planned walks" },
-    { label: "Completed", value: completed.length, icon: Film, hint: "Published tours" },
-    { label: "Cities", value: new Set(all.map((t) => t.city)).size, icon: MapPin, hint: "Filmed in" },
-    { label: "Countries", value: new Set(all.map((t) => t.country)).size, icon: Globe2, hint: "Across Europe" },
-    { label: "Total km", value: totalKm.toFixed(1), icon: Footprints, hint: "On foot" },
-    { label: "Videos", value: videoCount, icon: Youtube, hint: "On YouTube" },
-    { label: "Hours filmed", value: totalHours, icon: Clock, hint: `${totalMin} min total` },
+    { label: t("dash.stat.upcoming"), value: upcoming.length, icon: Compass, hint: t("dash.hint.plannedWalks") },
+    { label: t("dash.stat.completed"), value: completed.length, icon: Film, hint: t("dash.hint.publishedTours") },
+    { label: t("dash.stat.cities"), value: new Set(all.map((tour) => tour.city)).size, icon: MapPin, hint: t("dash.hint.filmedIn") },
+    { label: t("dash.stat.countries"), value: new Set(all.map((tour) => tour.country)).size, icon: Globe2, hint: t("dash.hint.acrossEurope") },
+    { label: t("dash.stat.totalKm"), value: totalKm.toFixed(1), icon: Footprints, hint: t("dash.hint.onFoot") },
+    { label: t("dash.stat.videos"), value: videoCount, icon: Youtube, hint: t("dash.hint.onYoutube") },
+    { label: t("dash.stat.hours"), value: totalHours, icon: Clock, hint: t("dash.hint.minTotal", { min: totalMin }) },
   ];
 
   return (
@@ -67,12 +68,12 @@ function Dashboard() {
         <div className="relative p-8 md:p-12 max-w-2xl">
           <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-primary/90 mb-4">
             <Sparkles className="h-3 w-3" />
-            Slow travel · Cinematic atmosphere
+            {t("dash.eyebrow")}
           </div>
           <h1 className="font-display text-5xl md:text-6xl text-cream leading-[1.02] text-ember-glow">
-            Walk through Europe,
+            {t("dash.heroLine1")}
             <br />
-            <span className="text-primary italic">one night at a time.</span>
+            <span className="text-primary italic">{t("dash.heroLine2")}</span>
           </h1>
           <p className="mt-5 text-sm md:text-base text-cream/70 leading-relaxed max-w-lg">
             Your creator studio for BremondWalks — plan, film and archive 4K
