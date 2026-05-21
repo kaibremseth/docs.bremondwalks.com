@@ -74,13 +74,15 @@ const UpdateSchema = z.object({
   post_youtube_new: z.boolean().optional(),
 });
 
+type UpdateInput = z.infer<typeof UpdateSchema>;
+
 export const updateDiscordSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => UpdateSchema.parse(input))
   .handler(async ({ data, context }) => {
     await ensureAdmin(context.userId);
     const current = await getSettings();
-    const patch: Record<string, unknown> = { ...data };
+    const patch: UpdateInput = { ...data };
     // Allow explicit clear via empty string from UI
     if (data.webhook_url === "") patch.webhook_url = null;
     if (current) {
