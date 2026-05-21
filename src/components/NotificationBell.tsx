@@ -5,6 +5,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useNotifications, type NotificationKind } from "@/hooks/useNotifications";
+import { useT } from "@/i18n/LanguageProvider";
 
 function iconFor(kind: NotificationKind) {
   switch (kind) {
@@ -19,16 +20,17 @@ function iconFor(kind: NotificationKind) {
   }
 }
 
-function timeAgo(ts: number) {
-  const s = Math.floor((Date.now() - ts) / 1000);
-  if (s < 60) return "nå";
-  if (s < 3600) return `${Math.floor(s / 60)} min`;
-  if (s < 86400) return `${Math.floor(s / 3600)} t`;
-  return `${Math.floor(s / 86400)} d`;
-}
-
 export function NotificationBell() {
   const { notifications, unreadCount, markAllRead, clearAll } = useNotifications();
+  const { t } = useT();
+
+  const timeAgo = (ts: number) => {
+    const s = Math.floor((Date.now() - ts) / 1000);
+    if (s < 60) return t("notif.time.now");
+    if (s < 3600) return t("notif.time.min", { n: Math.floor(s / 60) });
+    if (s < 86400) return t("notif.time.hr", { n: Math.floor(s / 3600) });
+    return t("notif.time.day", { n: Math.floor(s / 86400) });
+  };
 
   return (
     <Popover
@@ -39,7 +41,11 @@ export function NotificationBell() {
       <PopoverTrigger asChild>
         <button
           className="relative h-9 w-9 grid place-items-center rounded-full glass hover:border-primary/40 transition-colors"
-          aria-label={`Varsler${unreadCount > 0 ? ` (${unreadCount} uleste)` : ""}`}
+          aria-label={
+            unreadCount > 0
+              ? t("notif.unreadAria", { n: unreadCount })
+              : t("notif.label")
+          }
         >
           <Bell className="h-4 w-4 text-cream/80" />
           {unreadCount > 0 && (
@@ -53,21 +59,21 @@ export function NotificationBell() {
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-border/40">
           <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-            Varsler
+            {t("notif.label")}
           </div>
           {notifications.length > 0 && (
             <button
               onClick={clearAll}
               className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground hover:text-primary transition-colors"
             >
-              Tøm
+              {t("notif.clear")}
             </button>
           )}
         </div>
         <div className="max-h-96 overflow-y-auto">
           {notifications.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-              No notifications yet.
+              {t("notif.empty")}
             </div>
           ) : (
             <ul className="divide-y divide-border/30">
