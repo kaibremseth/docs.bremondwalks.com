@@ -17,9 +17,24 @@ export type DBTour = {
   youtube_url: string | null;
   distance_km: number | null;
   duration_min: number | null;
+  filming_tip_id?: string | null;
+  custom_filming_tip?: string | null;
+  filming_tip?: {
+    id: string;
+    title: string;
+    description: string;
+    category: string | null;
+  } | null;
 };
 
 export type TourStatus = "Planned" | "Completed" | "Pending Details";
+
+export type FilmingTipRef = {
+  id: string;
+  title: string;
+  description: string;
+  category?: string | null;
+};
 
 export type Tour = {
   id: string;
@@ -37,6 +52,9 @@ export type Tour = {
   durationMin?: number;
   steps?: number;
   atmosphereTags?: string[];
+  filmingTipId?: string | null;
+  customFilmingTip?: string | null;
+  filmingTip?: FilmingTipRef | null;
 };
 
 export function resolveThumb(city: string, url?: string | null): string {
@@ -62,6 +80,9 @@ function mapTour(t: DBTour): Tour {
     durationMin: t.duration_min ?? undefined,
     steps: anyT.steps ?? undefined,
     atmosphereTags: anyT.atmosphere_tags ?? undefined,
+    filmingTipId: t.filming_tip_id ?? null,
+    customFilmingTip: t.custom_filming_tip ?? null,
+    filmingTip: t.filming_tip ?? null,
   };
 }
 
@@ -71,10 +92,10 @@ export function useTours() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tours")
-        .select("*")
+        .select("*, filming_tip:filming_tips(id, title, description, category)")
         .order("tour_date", { ascending: false });
       if (error) throw error;
-      const tours = (data as DBTour[]).map(mapTour);
+      const tours = (data as unknown as DBTour[]).map(mapTour);
       return {
         all: tours,
         upcoming: tours
@@ -90,3 +111,4 @@ export function useTours() {
     },
   });
 }
+
