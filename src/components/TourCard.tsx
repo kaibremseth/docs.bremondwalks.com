@@ -233,18 +233,28 @@ export function TourCard({ tour }: { tour: Tour }) {
           </span>
           {completed && (
             <span className="flex items-center gap-3">
-              <span className="flex items-center gap-1">
-                <Footprints className="h-3 w-3" /> {tour.distanceKm} km
-              </span>
-              <span className="flex items-center gap-1">
-                <Clock className="h-3 w-3" /> {tour.durationMin}m
-              </span>
+              {tour.distanceKm != null && (
+                <span className="flex items-center gap-1">
+                  <Footprints className="h-3 w-3" /> {tour.distanceKm} km
+                </span>
+              )}
+              {tour.durationMin != null && (
+                <span className="flex items-center gap-1">
+                  <Clock className="h-3 w-3" /> {tour.durationMin}m
+                </span>
+              )}
             </span>
           )}
         </div>
         <p className="text-xs text-muted-foreground/90 leading-relaxed line-clamp-2">
           {tour.notes}
         </p>
+
+        {completed && !tour.youtube && (
+          <div className="rounded-lg border border-border/60 bg-navy/40 p-2 text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-1.5">
+            <Play className="h-3 w-3" /> Video pending
+          </div>
+        )}
 
         {!completed && <TourWeather tour={tour} />}
 
