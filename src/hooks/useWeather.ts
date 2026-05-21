@@ -14,7 +14,9 @@ export type WeatherResult =
   | { status: "too_far" }
   | { status: "not_found" };
 
-const WMO: Record<number, { label: string; icon: WeatherResult extends { icon: infer I } ? I : never }> = {
+type WeatherIconKind = "sun" | "cloud" | "rain" | "snow" | "storm" | "fog";
+
+const WMO: Record<number, { label: string; icon: WeatherIconKind }> = {
   0: { label: "Clear sky", icon: "sun" },
   1: { label: "Mainly clear", icon: "sun" },
   2: { label: "Partly cloudy", icon: "cloud" },
