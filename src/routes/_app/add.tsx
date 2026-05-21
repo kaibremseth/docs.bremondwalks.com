@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNotifications } from "@/hooks/useNotifications";
 import { ImageUpload } from "@/components/ImageUpload";
+import { useT } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/_app/add")({
   head: () => ({
@@ -51,6 +52,7 @@ function Field({
 
 function AddTour() {
   const { user, isAdmin, loading } = useAuth();
+  const { t } = useT();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { addNotification } = useNotifications();
@@ -59,22 +61,20 @@ function AddTour() {
   const [busy, setBusy] = useState(false);
 
   if (loading) {
-    return <div className="text-cream/60 text-sm">Laster…</div>;
+    return <div className="text-cream/60 text-sm">{t("common.loading")}</div>;
   }
 
   if (!user) {
     return (
       <div className="max-w-md mx-auto glass-strong rounded-2xl p-8 text-center">
         <Lock className="h-6 w-6 text-primary mx-auto mb-4" />
-        <h2 className="font-display text-2xl text-cream mb-2">Logg inn for å fortsette</h2>
-        <p className="text-sm text-muted-foreground mb-6">
-          Kun admin kan legge til nye turer.
-        </p>
+        <h2 className="font-display text-2xl text-cream mb-2">{t("add.signInRequired")}</h2>
+        <p className="text-sm text-muted-foreground mb-6">{t("add.adminOnlyMsg")}</p>
         <Link
           to="/auth"
           className="inline-block rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium"
         >
-          Gå til innlogging
+          {t("add.goToLogin")}
         </Link>
       </div>
     );
@@ -84,11 +84,8 @@ function AddTour() {
     return (
       <div className="max-w-md mx-auto glass-strong rounded-2xl p-8 text-center">
         <Lock className="h-6 w-6 text-primary mx-auto mb-4" />
-        <h2 className="font-display text-2xl text-cream mb-2">Kun for admin</h2>
-        <p className="text-sm text-muted-foreground">
-          Kontoen din har ikke admin-tilgang. Be eier av siden om å gi deg
-          admin-rollen i databasen.
-        </p>
+        <h2 className="font-display text-2xl text-cream mb-2">{t("add.adminOnly")}</h2>
+        <p className="text-sm text-muted-foreground">{t("add.adminOnlyBody")}</p>
       </div>
     );
   }
