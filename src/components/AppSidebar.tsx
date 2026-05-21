@@ -112,7 +112,7 @@ export function AppSidebar() {
           <div className="glass rounded-xl p-4 relative overflow-hidden">
             <div className="absolute -top-10 -right-10 h-24 w-24 rounded-full bg-primary/30 blur-2xl" />
             <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-              Next walk
+              {t("nav.nextWalk")}
             </div>
             <div className="font-display text-lg mt-1 text-cream">{nextWalk.city}</div>
             <div className="text-xs text-muted-foreground">
