@@ -1,8 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef } from "react";
 import { fetchYouTubeVideos, type YouTubeVideo } from "@/lib/youtube.functions";
 import { notifyNewYouTubeUpload } from "@/lib/discord.functions";
+import { importYouTubeAsDraft } from "@/lib/tours.functions";
 import { useAuth } from "@/hooks/useAuth";
 
 export type { YouTubeVideo };
@@ -25,8 +26,11 @@ export function extractYouTubeId(url?: string | null): string | null {
 export function useYouTube() {
   const fn = useServerFn(fetchYouTubeVideos);
   const notify = useServerFn(notifyNewYouTubeUpload);
+  const importDraft = useServerFn(importYouTubeAsDraft);
   const { isAdmin } = useAuth();
+  const qc = useQueryClient();
   const announcedRef = useRef<string | null>(null);
+  const importedRef = useRef<Set<string>>(new Set());
 
   const query = useQuery({
     queryKey: ["youtube", "bremondwalks"],
@@ -37,24 +41,41 @@ export function useYouTube() {
     retry: 1,
   });
 
-  // Admin-only: when we see a newest video that we haven't reported, ping Discord.
-  // The server keeps a marker so only true new uploads trigger a message.
+  // Admin-only: when a new video shows up, ping Discord AND
+  // auto-create a draft "Pending Details" tour the admin can complete.
   useEffect(() => {
     if (!isAdmin) return;
     const latest = query.data?.videos?.[0];
     if (!latest) return;
-    if (announcedRef.current === latest.id) return;
-    announcedRef.current = latest.id;
-    notify({
-      data: {
-        id: latest.id,
-        title: latest.title,
-        url: latest.url,
-        thumbnail: latest.thumbnail ?? null,
-        publishedAt: latest.publishedAt ?? null,
-      },
-    }).catch(() => {});
-  }, [isAdmin, query.data, notify]);
+    if (announcedRef.current !== latest.id) {
+      announcedRef.current = latest.id;
+      notify({
+        data: {
+          id: latest.id,
+          title: latest.title,
+          url: latest.url,
+          thumbnail: latest.thumbnail ?? null,
+          publishedAt: latest.publishedAt ?? null,
+        },
+      }).catch(() => {});
+    }
+    if (!importedRef.current.has(latest.id)) {
+      importedRef.current.add(latest.id);
+      importDraft({
+        data: {
+          videoId: latest.id,
+          title: latest.title,
+          url: latest.url,
+          thumbnail: latest.thumbnail ?? null,
+          publishedAt: latest.publishedAt ?? null,
+        },
+      })
+        .then((res) => {
+          if (res?.created) qc.invalidateQueries({ queryKey: ["tours"] });
+        })
+        .catch(() => {});
+    }
+  }, [isAdmin, query.data, notify, importDraft, qc]);
 
   return query;
 }
