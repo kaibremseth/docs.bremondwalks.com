@@ -60,6 +60,7 @@ export type Database = {
           description: string
           id: string
           image_url: string | null
+          tags: string[]
           title: string
           updated_at: string
         }
@@ -69,6 +70,7 @@ export type Database = {
           description: string
           id?: string
           image_url?: string | null
+          tags?: string[]
           title: string
           updated_at?: string
         }
@@ -78,6 +80,7 @@ export type Database = {
           description?: string
           id?: string
           image_url?: string | null
+          tags?: string[]
           title?: string
           updated_at?: string
         }
@@ -89,8 +92,10 @@ export type Database = {
           city: string
           country: string
           created_at: string
+          custom_filming_tip: string | null
           distance_km: number | null
           duration_min: number | null
+          filming_tip_id: string | null
           id: string
           notes: string | null
           status: string
@@ -108,8 +113,10 @@ export type Database = {
           city: string
           country: string
           created_at?: string
+          custom_filming_tip?: string | null
           distance_km?: number | null
           duration_min?: number | null
+          filming_tip_id?: string | null
           id?: string
           notes?: string | null
           status?: string
@@ -127,8 +134,10 @@ export type Database = {
           city?: string
           country?: string
           created_at?: string
+          custom_filming_tip?: string | null
           distance_km?: number | null
           duration_min?: number | null
+          filming_tip_id?: string | null
           id?: string
           notes?: string | null
           status?: string
@@ -141,7 +150,15 @@ export type Database = {
           weather_icon?: string | null
           youtube_url?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "tours_filming_tip_id_fkey"
+            columns: ["filming_tip_id"]
+            isOneToOne: false
+            referencedRelation: "filming_tips"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
