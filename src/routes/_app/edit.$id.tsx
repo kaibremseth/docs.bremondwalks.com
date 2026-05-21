@@ -121,7 +121,6 @@ function EditTourPage() {
       duration_min: f.get("duration") ? Number(f.get("duration")) : null,
       steps: f.get("steps") ? Number(f.get("steps")) : null,
       atmosphere_tags: tags
-        .split(",")
         .map((s) => s.trim())
         .filter(Boolean)
         .slice(0, 20),
