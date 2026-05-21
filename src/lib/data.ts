@@ -28,6 +28,8 @@ export type Tour = {
   youtube?: string;
   distanceKm?: number;
   durationMin?: number;
+  steps?: number;
+  atmosphereTags?: string[];
 };
 
 export const upcomingTours: Tour[] = [
