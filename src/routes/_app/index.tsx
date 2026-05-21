@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { TourCard } from "@/components/TourCard";
+import { FeaturedLatestWalk } from "@/components/FeaturedLatestWalk";
+import { EuropeMap } from "@/components/EuropeMap";
 import { useTours } from "@/hooks/useTours";
 import { useYouTube } from "@/hooks/useYouTube";
 import { useAuth } from "@/hooks/useAuth";
