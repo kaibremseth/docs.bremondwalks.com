@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppVideosRouteImport } from './routes/_app/videos'
 import { Route as AppUpcomingRouteImport } from './routes/_app/upcoming'
 import { Route as AppTipsRouteImport } from './routes/_app/tips'
 import { Route as AppStatisticsRouteImport } from './routes/_app/statistics'
@@ -32,6 +33,11 @@ const AppRoute = AppRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVideosRoute = AppVideosRouteImport.update({
+  id: '/videos',
+  path: '/videos',
   getParentRoute: () => AppRoute,
 } as any)
 const AppUpcomingRoute = AppUpcomingRouteImport.update({
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/statistics': typeof AppStatisticsRoute
   '/tips': typeof AppTipsRoute
   '/upcoming': typeof AppUpcomingRoute
+  '/videos': typeof AppVideosRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/statistics': typeof AppStatisticsRoute
   '/tips': typeof AppTipsRoute
   '/upcoming': typeof AppUpcomingRoute
+  '/videos': typeof AppVideosRoute
   '/': typeof AppIndexRoute
 }
 export interface FileRoutesById {
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/_app/statistics': typeof AppStatisticsRoute
   '/_app/tips': typeof AppTipsRoute
   '/_app/upcoming': typeof AppUpcomingRoute
+  '/_app/videos': typeof AppVideosRoute
   '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/statistics'
     | '/tips'
     | '/upcoming'
+    | '/videos'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
     | '/statistics'
     | '/tips'
     | '/upcoming'
+    | '/videos'
     | '/'
   id:
     | '__root__'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '/_app/statistics'
     | '/_app/tips'
     | '/_app/upcoming'
+    | '/_app/videos'
     | '/_app/'
   fileRoutesById: FileRoutesById
 }
@@ -168,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/videos': {
+      id: '/_app/videos'
+      path: '/videos'
+      fullPath: '/videos'
+      preLoaderRoute: typeof AppVideosRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/upcoming': {
@@ -230,6 +249,7 @@ interface AppRouteChildren {
   AppStatisticsRoute: typeof AppStatisticsRoute
   AppTipsRoute: typeof AppTipsRoute
   AppUpcomingRoute: typeof AppUpcomingRoute
+  AppVideosRoute: typeof AppVideosRoute
   AppIndexRoute: typeof AppIndexRoute
 }
 
@@ -241,6 +261,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStatisticsRoute: AppStatisticsRoute,
   AppTipsRoute: AppTipsRoute,
   AppUpcomingRoute: AppUpcomingRoute,
+  AppVideosRoute: AppVideosRoute,
   AppIndexRoute: AppIndexRoute,
 }
 
@@ -253,3 +274,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
