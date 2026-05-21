@@ -227,15 +227,26 @@ export function DiscordSettingsPanel() {
         <div className="text-[11px] text-muted-foreground">
           {isLoading ? t("common.loading") : null}
         </div>
-        <button
-          type="button"
-          onClick={runTest}
-          disabled={testing || !data?.hasWebhook}
-          className="inline-flex items-center gap-2 rounded-full glass border-cream/20 px-4 py-2 text-xs text-cream hover:border-primary/40 transition-colors disabled:opacity-50"
-        >
-          <Send className="h-3.5 w-3.5" />
-          {testing ? t("discord.sending") : t("discord.sendTest")}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={runRefresh}
+            disabled={refreshing}
+            className="inline-flex items-center gap-2 rounded-full glass border-cream/20 px-4 py-2 text-xs text-cream hover:border-primary/40 transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            {refreshing ? "Refreshing…" : "Refresh YouTube Feed"}
+          </button>
+          <button
+            type="button"
+            onClick={runTest}
+            disabled={testing || !data?.hasWebhook}
+            className="inline-flex items-center gap-2 rounded-full glass border-cream/20 px-4 py-2 text-xs text-cream hover:border-primary/40 transition-colors disabled:opacity-50"
+          >
+            <Send className="h-3.5 w-3.5" />
+            {testing ? t("discord.sending") : t("discord.sendTest")}
+          </button>
+        </div>
       </div>
     </div>
   );
