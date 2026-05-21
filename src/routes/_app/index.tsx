@@ -12,6 +12,9 @@ import {
   MapPin,
   Sparkles,
   Plus,
+  Footprints,
+  Clock,
+  Youtube,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_app/")({
@@ -36,11 +39,19 @@ function Dashboard() {
   const all = data?.all ?? [];
   const next = upcoming[0];
 
+  const totalKm = completed.reduce((s, t) => s + (t.distanceKm ?? 0), 0);
+  const totalMin = completed.reduce((s, t) => s + (t.durationMin ?? 0), 0);
+  const totalHours = Math.round(totalMin / 60);
+  const videoCount = completed.filter((t) => !!t.youtube).length;
+
   const statCards = [
     { label: "Upcoming", value: upcoming.length, icon: Compass, hint: "Planned walks" },
     { label: "Completed", value: completed.length, icon: Film, hint: "Published tours" },
     { label: "Cities", value: new Set(all.map((t) => t.city)).size, icon: MapPin, hint: "Filmed in" },
     { label: "Countries", value: new Set(all.map((t) => t.country)).size, icon: Globe2, hint: "Across Europe" },
+    { label: "Total km", value: totalKm.toFixed(1), icon: Footprints, hint: "On foot" },
+    { label: "Videos", value: videoCount, icon: Youtube, hint: "On YouTube" },
+    { label: "Hours filmed", value: totalHours, icon: Clock, hint: `${totalMin} min total` },
   ];
 
   return (
