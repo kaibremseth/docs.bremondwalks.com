@@ -86,7 +86,10 @@ const CompleteSchema = z.object({
   atmosphere_tags: z.array(z.string().min(1).max(40)).max(20).optional().nullable(),
   thumbnail_url: z.string().url().nullable().optional(),
   youtube_url: z.string().url().nullable().optional(),
+  filming_tip_id: z.string().uuid().nullable().optional(),
+  custom_filming_tip: z.string().max(2000).nullable().optional(),
 });
+
 
 export const completeTourDetails = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
