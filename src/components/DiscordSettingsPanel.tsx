@@ -32,6 +32,8 @@ export function DiscordSettingsPanel() {
   const getFn = useServerFn(getDiscordSettings);
   const updateFn = useServerFn(updateDiscordSettings);
   const testFn = useServerFn(testDiscord);
+  const refreshFn = useServerFn(refreshYouTubeFeed);
+  const notifyFn = useServerFn(notifyNewYouTubeUpload);
 
   const { data, isLoading } = useQuery({
     queryKey: ["discord-settings"],
