@@ -168,7 +168,7 @@ function Stats() {
             </svg>
             {all.length === 0 && (
               <div className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
-                Ingen turer ennå.
+                {t("stats.noTours")}
               </div>
             )}
           </div>
@@ -176,28 +176,28 @@ function Stats() {
 
         <div className="glass rounded-2xl p-6">
           <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-            Walking journal
+            {t("stats.walkingJournal")}
           </div>
           <div className="mt-4 space-y-4">
             {completedTours.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Ingen fullførte turer ennå.</p>
+              <p className="text-sm text-muted-foreground">{t("stats.noCompleted")}</p>
             ) : (
-              completedTours.slice(0, 5).map((t) => (
-                <div key={t.id} className="flex items-center gap-3">
+              completedTours.slice(0, 5).map((tour) => (
+                <div key={tour.id} className="flex items-center gap-3">
                   <div className="h-9 w-9 rounded-lg bg-primary/10 border border-primary/20 grid place-items-center text-primary">
                     <Footprints className="h-4 w-4" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm text-cream truncate">{t.city}</div>
+                    <div className="text-sm text-cream truncate">{tour.city}</div>
                     <div className="h-1 bg-navy/60 rounded-full mt-1 overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-primary/60 to-primary"
-                        style={{ width: `${Math.min(100, ((t.distanceKm ?? 0) / 10) * 100)}%` }}
+                        style={{ width: `${Math.min(100, ((tour.distanceKm ?? 0) / 10) * 100)}%` }}
                       />
                     </div>
                   </div>
                   <div className="text-xs text-muted-foreground tabular-nums">
-                    {t.distanceKm ?? 0} km
+                    {tour.distanceKm ?? 0} km
                   </div>
                 </div>
               ))
@@ -205,11 +205,11 @@ function Stats() {
           </div>
           <div className="mt-6 pt-4 border-t border-border/40 grid grid-cols-2 gap-3 text-xs">
             <div>
-              <div className="text-muted-foreground text-[10px] uppercase tracking-[0.2em]">Planned</div>
+              <div className="text-muted-foreground text-[10px] uppercase tracking-[0.2em]">{t("stats.planned")}</div>
               <div className="text-cream font-display text-xl mt-1">{plannedTours.length}</div>
             </div>
             <div>
-              <div className="text-muted-foreground text-[10px] uppercase tracking-[0.2em]">Completed</div>
+              <div className="text-muted-foreground text-[10px] uppercase tracking-[0.2em]">{t("stats.filmed")}</div>
               <div className="text-cream font-display text-xl mt-1">{completedTours.length}</div>
             </div>
           </div>
