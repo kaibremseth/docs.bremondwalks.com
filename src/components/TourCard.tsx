@@ -156,12 +156,8 @@ export function TourCard({ tour }: { tour: Tour }) {
 
         {/* Map / weather + admin delete */}
         <div className="absolute top-3 right-3 flex gap-2">
-          {!completed && tour.weather && (
-            <div className="glass-strong rounded-full px-2.5 py-1 text-[10px] flex items-center gap-1.5 text-cream/90">
-              <WeatherIcon kind={tour.weatherIcon} />
-              {tour.weather}
-            </div>
-          )}
+          {/* live weather pill rendered inline below for planned tours */}
+
           {completed && tour.youtube && (
             <a
               href={tour.youtube}
