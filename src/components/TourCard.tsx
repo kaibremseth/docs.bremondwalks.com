@@ -280,7 +280,10 @@ export function TourCard({ tour }: { tour: Tour }) {
 
         {!completed && <TourWeather tour={tour} />}
 
+        {!completed && <TourFilmingTip tour={tour} />}
+
       </div>
+
     </article>
   );
 }
