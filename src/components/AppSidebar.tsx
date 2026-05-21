@@ -8,6 +8,7 @@ import {
   BarChart3,
   Settings,
   Footprints,
+  Lightbulb,
 } from "lucide-react";
 import {
   Sidebar,
@@ -32,6 +33,7 @@ const baseItems = [
   { title: "Completed Tours", url: "/completed", icon: Film, adminOnly: false },
   { title: "Add Tour", url: "/add", icon: Plus, adminOnly: true },
   { title: "Cities", url: "/cities", icon: MapPin, adminOnly: false },
+  { title: "Filming Tips", url: "/tips", icon: Lightbulb, adminOnly: false },
   { title: "Statistics", url: "/statistics", icon: BarChart3, adminOnly: false },
   { title: "Settings", url: "/settings", icon: Settings, adminOnly: true },
 ];

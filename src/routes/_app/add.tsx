@@ -10,13 +10,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { UploadCloud, Youtube, MapPin, Calendar, Footprints, Clock, Lock } from "lucide-react";
+import { Youtube, MapPin, Calendar, Footprints, Clock, Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNotifications } from "@/hooks/useNotifications";
+import { ImageUpload } from "@/components/ImageUpload";
 
 export const Route = createFileRoute("/_app/add")({
   head: () => ({
@@ -54,6 +55,7 @@ function AddTour() {
   const qc = useQueryClient();
   const { addNotification } = useNotifications();
   const [status, setStatus] = useState<"Planned" | "Completed">("Planned");
+  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   if (loading) {
@@ -105,6 +107,7 @@ function AddTour() {
         tour_date: String(f.get("date") ?? ""),
         status,
         notes: String(f.get("notes") ?? "") || null,
+        thumbnail_url: thumbnailUrl,
         youtube_url: status === "Completed" ? String(f.get("youtube") ?? "") || null : null,
         distance_km: status === "Completed" && f.get("distance") ? Number(f.get("distance")) : null,
         duration_min: status === "Completed" && f.get("duration") ? Number(f.get("duration")) : null,
@@ -213,14 +216,16 @@ function AddTour() {
             <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
               Thumbnail
             </Label>
-            <div className="mt-3 flex flex-col items-center justify-center aspect-[4/3] rounded-xl border border-dashed border-border/60 bg-navy/40">
-              <div className="h-12 w-12 rounded-full bg-primary/10 border border-primary/20 grid place-items-center mb-3">
-                <UploadCloud className="h-5 w-5 text-primary" />
-              </div>
-              <div className="text-sm text-cream">Auto-valgt etter by</div>
-              <div className="text-[11px] text-muted-foreground mt-1 text-center px-4">
-                Bilde matches på bynavn (Prague, Paris, Rome…)
-              </div>
+            <div className="mt-3">
+              <ImageUpload
+                bucket="tour-thumbnails"
+                value={thumbnailUrl}
+                onChange={setThumbnailUrl}
+                label="Last opp egen thumbnail"
+              />
+            </div>
+            <div className="text-[11px] text-muted-foreground mt-2 text-center">
+              Hvis tom brukes auto-bilde basert på by.
             </div>
           </div>
 
@@ -233,6 +238,12 @@ function AddTour() {
               ember street lamps warm the navy sky, foot traffic thins, and
               cobblestones reflect the right way.
             </p>
+            <Link
+              to="/tips"
+              className="mt-3 inline-block text-[11px] uppercase tracking-[0.2em] text-primary hover:text-primary/80"
+            >
+              Se alle tips →
+            </Link>
           </div>
         </div>
       </form>
