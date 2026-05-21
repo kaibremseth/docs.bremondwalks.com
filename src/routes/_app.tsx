@@ -23,9 +23,9 @@ function AppLayout() {
         <SidebarProvider defaultOpen>
           <div className="min-h-screen flex w-full bg-background">
             <AppSidebar />
-            <SidebarInset className="bg-transparent">
+            <SidebarInset className="bg-transparent min-w-0">
               <AppHeader />
-              <main className="relative px-4 md:px-8 py-6 md:py-10 max-w-[1500px] w-full mx-auto">
+              <main className="relative px-3 sm:px-4 md:px-8 py-5 md:py-10 max-w-[1500px] w-full mx-auto overflow-x-hidden">
                 <Outlet />
               </main>
             </SidebarInset>
@@ -40,7 +40,7 @@ function AppHeader() {
   const { isAdmin, user, signOut } = useAuth();
   const { t } = useT();
   return (
-    <header className="sticky top-0 z-30 h-14 flex items-center gap-3 px-4 md:px-6 border-b border-border/40 glass-strong">
+    <header className="sticky top-0 z-30 h-14 flex items-center gap-2 px-3 md:px-6 border-b border-border/40 glass-strong">
       <SidebarTrigger className="text-cream/80 hover:text-primary" />
       <div className="hidden md:flex items-center gap-2 text-xs text-muted-foreground">
         <span className="uppercase tracking-[0.25em]">Bremondwalks</span>
@@ -78,7 +78,7 @@ function AppHeader() {
             <span>{t("top.signIn")}</span>
           </Link>
         )}
-        <div className="h-9 w-9 rounded-full bg-gradient-to-br from-primary to-primary/40 grid place-items-center text-primary-foreground text-xs font-semibold">
+        <div className="hidden sm:grid h-9 w-9 rounded-full bg-gradient-to-br from-primary to-primary/40 place-items-center text-primary-foreground text-xs font-semibold">
           {user ? user.email?.[0]?.toUpperCase() ?? "B" : "B"}
         </div>
       </div>

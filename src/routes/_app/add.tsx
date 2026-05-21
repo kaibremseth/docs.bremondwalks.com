@@ -19,6 +19,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNotifications } from "@/hooks/useNotifications";
 import { ImageUpload } from "@/components/ImageUpload";
 import { useT } from "@/i18n/LanguageProvider";
+import { useServerFn } from "@tanstack/react-start";
+import { notifyTourEvent } from "@/lib/discord.functions";
 
 export const Route = createFileRoute("/_app/add")({
   head: () => ({
@@ -59,6 +61,7 @@ function AddTour() {
   const [status, setStatus] = useState<"Planned" | "Completed">("Planned");
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const notifyDiscord = useServerFn(notifyTourEvent);
 
   if (loading) {
     return <div className="text-cream/60 text-sm">{t("common.loading")}</div>;
@@ -95,19 +98,25 @@ function AddTour() {
     const f = new FormData(e.currentTarget);
     const title = String(f.get("title") ?? "");
     const city = String(f.get("city") ?? "");
+    const country = String(f.get("country") ?? "");
+    const date = String(f.get("date") ?? "");
+    const notes = String(f.get("notes") ?? "") || null;
+    const youtube = status === "Completed" ? String(f.get("youtube") ?? "") || null : null;
+    const distance_km = status === "Completed" && f.get("distance") ? Number(f.get("distance")) : null;
+    const duration_min = status === "Completed" && f.get("duration") ? Number(f.get("duration")) : null;
     setBusy(true);
     try {
       const { error } = await supabase.from("tours").insert({
         title,
         city,
-        country: String(f.get("country") ?? ""),
-        tour_date: String(f.get("date") ?? ""),
+        country,
+        tour_date: date,
         status,
-        notes: String(f.get("notes") ?? "") || null,
+        notes,
         thumbnail_url: thumbnailUrl,
-        youtube_url: status === "Completed" ? String(f.get("youtube") ?? "") || null : null,
-        distance_km: status === "Completed" && f.get("distance") ? Number(f.get("distance")) : null,
-        duration_min: status === "Completed" && f.get("duration") ? Number(f.get("duration")) : null,
+        youtube_url: youtube,
+        distance_km,
+        duration_min,
       });
       if (error) throw error;
       toast.success(t("add.savedToast"));
@@ -124,6 +133,24 @@ function AddTour() {
               body: t("add.notif.plannedBody", { title, city }),
             },
       );
+      // Fire-and-forget Discord webhook(s) — never block save on this
+      const baseEvent = {
+        title,
+        city,
+        country,
+        date,
+        notes,
+        thumbnail: thumbnailUrl,
+        youtube,
+        distance_km,
+        duration_min,
+      };
+      notifyDiscord({
+        data: { ...baseEvent, kind: status === "Completed" ? "completed" : "planned" },
+      }).catch(() => {});
+      if (status === "Completed" && youtube) {
+        notifyDiscord({ data: { ...baseEvent, kind: "youtube_link" } }).catch(() => {});
+      }
       qc.invalidateQueries({ queryKey: ["tours"] });
       navigate({ to: status === "Completed" ? "/completed" : "/upcoming" });
     } catch (err) {

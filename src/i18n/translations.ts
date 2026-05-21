@@ -194,6 +194,31 @@ const en: Dict = {
   "settings.tierName": "Creator · Pro",
   "settings.tierBody":
     "4K rendering, unlimited European archives, priority uploads.",
+
+  // Discord
+  "discord.title": "Discord integration",
+  "discord.sub":
+    "Post cinematic updates to your Discord server via webhook. Webhook URL is stored securely and only readable by admins.",
+  "discord.webhook": "Webhook URL",
+  "discord.webhookHint":
+    "Create one in Discord → Server Settings → Integrations → Webhooks. Paste the full URL.",
+  "discord.connected": "Connected",
+  "discord.saveWebhook": "Save webhook",
+  "discord.enable": "Enable Discord posts",
+  "discord.enableDesc": "Master switch. When off, no events are sent.",
+  "discord.postPlanned": "New planned tour",
+  "discord.postPlannedDesc": "Announce when an upcoming walk is added.",
+  "discord.postCompleted": "Tour completed",
+  "discord.postCompletedDesc": "Announce when a walk is archived as completed.",
+  "discord.postYtLink": "YouTube link added",
+  "discord.postYtLinkDesc": "Announce when a tour gets a YouTube link.",
+  "discord.postYtNew": "New YouTube upload",
+  "discord.postYtNewDesc":
+    "Detect newly uploaded videos on your channel and announce them once.",
+  "discord.sendTest": "Send test message",
+  "discord.sending": "Sending…",
+  "discord.testSent": "Test message sent to Discord.",
+  "discord.saved": "Discord settings saved.",
 };
 
 const no: Dict = {
@@ -366,6 +391,31 @@ const no: Dict = {
   "settings.tierName": "Skaper · Pro",
   "settings.tierBody":
     "4K-rendring, ubegrenset europeisk arkiv, prioritert opplasting.",
+
+  // Discord
+  "discord.title": "Discord-integrasjon",
+  "discord.sub":
+    "Send filmatiske oppdateringer til Discord via webhook. Webhook-URL lagres trygt og er kun lesbar for admin.",
+  "discord.webhook": "Webhook-URL",
+  "discord.webhookHint":
+    "Opprett en i Discord → Serverinnstillinger → Integrasjoner → Webhooks. Lim inn hele URL-en.",
+  "discord.connected": "Tilkoblet",
+  "discord.saveWebhook": "Lagre webhook",
+  "discord.enable": "Aktiver Discord-meldinger",
+  "discord.enableDesc": "Hovedbryter. Når av sendes ingen meldinger.",
+  "discord.postPlanned": "Ny planlagt tur",
+  "discord.postPlannedDesc": "Si fra når en kommende tur legges til.",
+  "discord.postCompleted": "Tur fullført",
+  "discord.postCompletedDesc": "Si fra når en tur arkiveres som fullført.",
+  "discord.postYtLink": "YouTube-lenke lagt til",
+  "discord.postYtLinkDesc": "Si fra når en tur får en YouTube-lenke.",
+  "discord.postYtNew": "Ny YouTube-opplasting",
+  "discord.postYtNewDesc":
+    "Oppdag nye videoer på kanalen og kunngjør dem én gang.",
+  "discord.sendTest": "Send testmelding",
+  "discord.sending": "Sender…",
+  "discord.testSent": "Testmelding sendt til Discord.",
+  "discord.saved": "Discord-innstillinger lagret.",
 };
 
 export const translations: Record<LanguageCode, Dict> = { en, no };
