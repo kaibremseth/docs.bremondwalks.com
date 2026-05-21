@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { TourCard } from "@/components/TourCard";
 import { useTours } from "@/hooks/useTours";
 import { useAuth } from "@/hooks/useAuth";
+import { useT } from "@/i18n/LanguageProvider";
 import heroImg from "@/assets/hero.jpg";
 import {
   ArrowUpRight,
