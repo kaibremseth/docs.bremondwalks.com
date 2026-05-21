@@ -21,9 +21,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTours } from "@/hooks/useTours";
 import { ImageUpload } from "@/components/ImageUpload";
+import { FilmingTipPicker } from "@/components/FilmingTipPicker";
 import { useServerFn } from "@tanstack/react-start";
 import { completeTourDetails } from "@/lib/tours.functions";
 import { notifyTourEvent } from "@/lib/discord.functions";
+
 
 export const Route = createFileRoute("/_app/edit/$id")({
   head: () => ({
@@ -64,14 +66,19 @@ function EditTourPage() {
 
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [tags, setTags] = useState<string>("");
+  const [filmingTipId, setFilmingTipId] = useState<string | null>(null);
+  const [customFilmingTip, setCustomFilmingTip] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (tour) {
       setThumbnailUrl(tour.thumbnail.startsWith("http") ? tour.thumbnail : null);
       setTags((tour.atmosphereTags ?? []).join(", "));
+      setFilmingTipId(tour.filmingTipId ?? null);
+      setCustomFilmingTip(tour.customFilmingTip ?? "");
     }
   }, [tour]);
+
 
   if (loading) return <div className="text-cream/60 text-sm">Loading…</div>;
 
@@ -119,7 +126,10 @@ function EditTourPage() {
         .slice(0, 20),
       thumbnail_url: thumbnailUrl,
       youtube_url: String(f.get("youtube") ?? "") || tour.youtube || null,
+      filming_tip_id: filmingTipId,
+      custom_filming_tip: customFilmingTip.trim() ? customFilmingTip.trim() : null,
     };
+
     setBusy(true);
     try {
       await complete({ data: payload });
@@ -309,8 +319,18 @@ function EditTourPage() {
             </div>
             <div className="text-[11px] text-muted-foreground mt-2 text-center">
               Falls back to the YouTube thumbnail if left empty.
-            </div>
           </div>
+
+          <FilmingTipPicker
+            tipId={filmingTipId}
+            custom={customFilmingTip}
+            onChange={({ tipId, custom }) => {
+              setFilmingTipId(tipId);
+              setCustomFilmingTip(custom);
+            }}
+          />
+        </div>
+
         </div>
       </form>
     </div>

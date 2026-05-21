@@ -21,6 +21,8 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { useT } from "@/i18n/LanguageProvider";
 import { useServerFn } from "@tanstack/react-start";
 import { notifyTourEvent } from "@/lib/discord.functions";
+import { FilmingTipPicker } from "@/components/FilmingTipPicker";
+
 
 export const Route = createFileRoute("/_app/add")({
   head: () => ({
@@ -60,8 +62,11 @@ function AddTour() {
   const { addNotification } = useNotifications();
   const [status, setStatus] = useState<"Planned" | "Completed">("Planned");
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
+  const [filmingTipId, setFilmingTipId] = useState<string | null>(null);
+  const [customFilmingTip, setCustomFilmingTip] = useState("");
   const [busy, setBusy] = useState(false);
   const notifyDiscord = useServerFn(notifyTourEvent);
+
 
   if (loading) {
     return <div className="text-cream/60 text-sm">{t("common.loading")}</div>;
@@ -117,8 +122,14 @@ function AddTour() {
         youtube_url: youtube,
         distance_km,
         duration_min,
+        filming_tip_id: status === "Planned" ? filmingTipId : null,
+        custom_filming_tip:
+          status === "Planned" && customFilmingTip.trim()
+            ? customFilmingTip.trim()
+            : null,
       });
       if (error) throw error;
+
       toast.success(t("add.savedToast"));
       addNotification(
         status === "Completed"
@@ -253,18 +264,17 @@ function AddTour() {
             </div>
           </div>
 
-          <div className="glass rounded-2xl p-6">
-            <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              {t("add.filmingTip")}
-            </div>
-            <p className="mt-2 text-sm text-cream/80 leading-relaxed">{t("add.tipBody")}</p>
-            <Link
-              to="/tips"
-              className="mt-3 inline-block text-[11px] uppercase tracking-[0.2em] text-primary hover:text-primary/80"
-            >
-              {t("add.seeAllTips")}
-            </Link>
-          </div>
+          {status === "Planned" && (
+            <FilmingTipPicker
+              tipId={filmingTipId}
+              custom={customFilmingTip}
+              onChange={({ tipId, custom }) => {
+                setFilmingTipId(tipId);
+                setCustomFilmingTip(custom);
+              }}
+            />
+          )}
+
         </div>
       </form>
     </div>

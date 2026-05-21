@@ -20,6 +20,8 @@ import {
   Clock,
   Trash2,
   Pencil,
+  Lightbulb,
+
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -113,6 +115,28 @@ function TourWeather({ tour }: { tour: Tour }) {
           </span>
         )}
       </div>
+    </div>
+  );
+}
+
+function TourFilmingTip({ tour }: { tour: Tour }) {
+  const custom = tour.customFilmingTip?.trim();
+  const linked = tour.filmingTip;
+  if (!custom && !linked) {
+    return (
+      <div className="rounded-lg border border-dashed border-border/60 bg-navy/30 p-2.5 text-[10px] uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-1.5">
+        <Lightbulb className="h-3 w-3" /> No filming tip yet
+      </div>
+    );
+  }
+  const title = custom ? "Filming tip" : linked!.title;
+  const body = custom ?? linked!.description;
+  return (
+    <div className="rounded-lg border border-primary/30 bg-primary/5 p-2.5 space-y-1">
+      <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-primary">
+        <Lightbulb className="h-3 w-3" /> {title}
+      </div>
+      <p className="text-[11px] text-cream/80 leading-relaxed line-clamp-3">{body}</p>
     </div>
   );
 }
@@ -278,7 +302,10 @@ export function TourCard({ tour }: { tour: Tour }) {
 
         {!completed && <TourWeather tour={tour} />}
 
+        {!completed && <TourFilmingTip tour={tour} />}
+
       </div>
+
     </article>
   );
 }
