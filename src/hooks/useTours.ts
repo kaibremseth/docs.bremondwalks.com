@@ -19,13 +19,15 @@ export type DBTour = {
   duration_min: number | null;
 };
 
+export type TourStatus = "Planned" | "Completed" | "Pending Details";
+
 export type Tour = {
   id: string;
   title: string;
   city: string;
   country: string;
   date: string;
-  status: "Planned" | "Completed";
+  status: TourStatus;
   notes: string;
   thumbnail: string;
   weather?: string;
@@ -33,6 +35,8 @@ export type Tour = {
   youtube?: string;
   distanceKm?: number;
   durationMin?: number;
+  steps?: number;
+  atmosphereTags?: string[];
 };
 
 export function resolveThumb(city: string, url?: string | null): string {
@@ -41,13 +45,14 @@ export function resolveThumb(city: string, url?: string | null): string {
 }
 
 function mapTour(t: DBTour): Tour {
+  const anyT = t as DBTour & { steps?: number | null; atmosphere_tags?: string[] | null };
   return {
     id: t.id,
     title: t.title,
     city: t.city,
     country: t.country,
     date: t.tour_date,
-    status: (t.status as "Planned" | "Completed") ?? "Planned",
+    status: (t.status as TourStatus) ?? "Planned",
     notes: t.notes ?? "",
     thumbnail: resolveThumb(t.city, t.thumbnail_url),
     weather: t.weather ?? undefined,
@@ -55,6 +60,8 @@ function mapTour(t: DBTour): Tour {
     youtube: t.youtube_url ?? undefined,
     distanceKm: t.distance_km ?? undefined,
     durationMin: t.duration_min ?? undefined,
+    steps: anyT.steps ?? undefined,
+    atmosphereTags: anyT.atmosphere_tags ?? undefined,
   };
 }
 
@@ -75,6 +82,9 @@ export function useTours() {
           .sort((a, b) => a.date.localeCompare(b.date)),
         completed: tours
           .filter((t) => t.status === "Completed")
+          .sort((a, b) => b.date.localeCompare(a.date)),
+        pending: tours
+          .filter((t) => t.status === "Pending Details")
           .sort((a, b) => b.date.localeCompare(a.date)),
       };
     },
