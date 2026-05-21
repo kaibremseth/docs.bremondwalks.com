@@ -246,33 +246,8 @@ export function TourCard({ tour }: { tour: Tour }) {
           {tour.notes}
         </p>
 
-        {!completed && (
-          <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 flex items-center gap-2">
-            <div className="relative h-12 w-16 rounded-md overflow-hidden border border-border/60 shrink-0">
-              {/* mini map preview */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_40%,oklch(0.72_0.18_50/0.4),transparent_50%),linear-gradient(135deg,oklch(0.22_0.04_255),oklch(0.16_0.03_255))]" />
-              <svg
-                viewBox="0 0 64 48"
-                className="absolute inset-0 h-full w-full opacity-60"
-              >
-                <path
-                  d="M2 30 Q 16 10 32 24 T 62 18"
-                  stroke="oklch(0.72 0.18 50)"
-                  strokeWidth="1"
-                  fill="none"
-                  strokeDasharray="2 2"
-                />
-                <circle cx="32" cy="24" r="2" fill="oklch(0.72 0.18 50)" />
-              </svg>
-            </div>
-            <div className="text-[10px] text-muted-foreground leading-tight">
-              <div className="uppercase tracking-[0.2em] text-cream/70">
-                Route preview
-              </div>
-              <div>{tour.city} centre · scouted</div>
-            </div>
-          </div>
-        )}
+        {!completed && <TourWeather tour={tour} />}
+
       </div>
     </article>
   );
