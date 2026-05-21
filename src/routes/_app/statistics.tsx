@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { useTours } from "@/hooks/useTours";
-import { useCityCoords, projectEurope } from "@/hooks/useGeocode";
+import { EuropeMap } from "@/components/EuropeMap";
 import { Footprints, Film, Globe2, Clock, MapPin } from "lucide-react";
 import { useT } from "@/i18n/LanguageProvider";
 
