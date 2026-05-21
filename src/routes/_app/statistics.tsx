@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useTours } from "@/hooks/useTours";
 import { useCityCoords, projectEurope } from "@/hooks/useGeocode";
 import { Footprints, Film, Globe2, Clock, MapPin } from "lucide-react";
+import { useT } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/_app/statistics")({
   head: () => ({
@@ -44,6 +45,7 @@ function StatBox({
 
 function Stats() {
   const { data } = useTours();
+  const { t } = useT();
   const all = data?.all ?? [];
   const completedTours = data?.completed ?? [];
   const plannedTours = data?.upcoming ?? [];
