@@ -76,21 +76,20 @@ function Dashboard() {
             <span className="text-primary italic">{t("dash.heroLine2")}</span>
           </h1>
           <p className="mt-5 text-sm md:text-base text-cream/70 leading-relaxed max-w-lg">
-            Your creator studio for BremondWalks — plan, film and archive 4K
-            walking tours across Europe's most atmospheric cities.
+            {t("dash.heroSub")}
           </p>
           <div className="mt-7 flex flex-wrap gap-3">
             {isAdmin && (
               <Link to="/add"
                 className="group inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-5 py-2.5 text-sm font-medium hover:shadow-[0_0_30px_oklch(0.72_0.18_50/0.5)] transition-all">
                 <Plus className="h-4 w-4" />
-                Plan a new walk
+                {t("dash.planNew")}
                 <ArrowUpRight className="h-3.5 w-3.5 -mr-1 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </Link>
             )}
             <Link to="/completed"
               className="inline-flex items-center gap-2 rounded-full glass border-cream/20 px-5 py-2.5 text-sm text-cream hover:border-primary/40 transition-colors">
-              Browse archive
+              {t("dash.browseArchive")}
             </Link>
           </div>
         </div>
@@ -124,7 +123,7 @@ function Dashboard() {
                 <div className="absolute inset-0 bg-gradient-to-r from-transparent to-ink/80 md:to-ink/95" />
               </div>
               <div className="p-6 md:p-8 flex flex-col justify-center">
-                <div className="text-[10px] uppercase tracking-[0.3em] text-primary mb-3">Next destination</div>
+                <div className="text-[10px] uppercase tracking-[0.3em] text-primary mb-3">{t("dash.nextDestination")}</div>
                 <h3 className="font-display text-4xl text-cream leading-tight">{next.city}</h3>
                 <div className="text-sm text-muted-foreground mt-1">
                   {next.country} ·{" "}
@@ -133,7 +132,7 @@ function Dashboard() {
                 <p className="mt-4 text-sm text-cream/70 leading-relaxed">{next.notes}</p>
                 <Link to="/upcoming"
                   className="mt-6 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-primary hover:gap-3 transition-all">
-                  Open itinerary <ArrowUpRight className="h-3.5 w-3.5" />
+                  {t("dash.openItinerary")} <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -141,17 +140,17 @@ function Dashboard() {
         )}
 
         <div className="rounded-2xl glass p-6">
-          <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Recent uploads</div>
+          <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">{t("dash.recentUploads")}</div>
           <ul className="mt-4 space-y-3">
-            {completed.slice(0, 4).map((t) => (
-              <li key={t.id} className="flex items-center gap-3 group cursor-pointer">
+            {completed.slice(0, 4).map((tour) => (
+              <li key={tour.id} className="flex items-center gap-3 group cursor-pointer">
                 <div className="relative h-12 w-16 rounded-lg overflow-hidden border border-border/40 shrink-0">
-                  <img src={t.thumbnail} alt={t.city} loading="lazy" width={1280} height={768}
+                  <img src={tour.thumbnail} alt={tour.city} loading="lazy" width={1280} height={768}
                     className="h-full w-full object-cover group-hover:scale-110 transition-transform duration-700" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm text-cream truncate group-hover:text-primary transition-colors">{t.title}</div>
-                  <div className="text-[11px] text-muted-foreground">{t.city} · {t.distanceKm} km</div>
+                  <div className="text-sm text-cream truncate group-hover:text-primary transition-colors">{tour.title}</div>
+                  <div className="text-[11px] text-muted-foreground">{tour.city} · {tour.distanceKm} km</div>
                 </div>
                 <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
               </li>
@@ -162,19 +161,19 @@ function Dashboard() {
 
       <section className="animate-fade-up" style={{ animationDelay: "300ms" }}>
         <PageHeader
-          eyebrow="On the horizon"
-          title="Upcoming walks"
-          subtitle="Planned routes across the next quarter."
+          eyebrow={t("dash.onHorizon")}
+          title={t("dash.upcomingWalks")}
+          subtitle={t("dash.upcomingSub")}
           actions={
             <Link to="/upcoming"
               className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-primary hover:gap-3 transition-all">
-              View all <ArrowUpRight className="h-3.5 w-3.5" />
+              {t("dash.viewAll")} <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           }
         />
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {upcoming.map((t) => (
-            <TourCard key={t.id} tour={t} />
+          {upcoming.map((tour) => (
+            <TourCard key={tour.id} tour={tour} />
           ))}
         </div>
       </section>
