@@ -45,6 +45,7 @@ export function AppSidebar() {
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { isAdmin } = useAuth();
   const { data } = useTours();
+  const { t } = useT();
   const nextWalk = data?.upcoming?.[0];
   const items = baseItems.filter((i) => !i.adminOnly || isAdmin);
 
@@ -72,7 +73,7 @@ export function AppSidebar() {
       <SidebarContent className="px-2">
         <SidebarGroup>
           <SidebarGroupLabel className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">
-            Studio
+            {t("nav.studio")}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -80,7 +81,7 @@ export function AppSidebar() {
                 const active =
                   item.url === "/" ? path === "/" : path.startsWith(item.url);
                 return (
-                  <SidebarMenuItem key={item.title}>
+                  <SidebarMenuItem key={item.key}>
                     <SidebarMenuButton
                       asChild
                       isActive={active}
@@ -90,7 +91,7 @@ export function AppSidebar() {
                         <item.icon className="h-4 w-4 shrink-0" />
                         {!collapsed && (
                           <span className="text-sm tracking-wide">
-                            {item.title}
+                            {t(item.key)}
                           </span>
                         )}
                         {active && !collapsed && (
