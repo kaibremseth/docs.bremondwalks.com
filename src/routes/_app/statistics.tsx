@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { useTours } from "@/hooks/useTours";
+import { useCityCoords, projectEurope } from "@/hooks/useGeocode";
 import { Footprints, Film, Globe2, Clock, MapPin } from "lucide-react";
 
 export const Route = createFileRoute("/_app/statistics")({
@@ -12,29 +13,6 @@ export const Route = createFileRoute("/_app/statistics")({
   }),
   component: Stats,
 });
-
-// Approximate positions for cities on a stylised Europe map (0-100 range)
-const cityCoords: Record<string, { x: number; y: number }> = {
-  Prague: { x: 56, y: 42 },
-  Paris: { x: 36, y: 48 },
-  Rome: { x: 53, y: 70 },
-  Vienna: { x: 59, y: 48 },
-  Amsterdam: { x: 43, y: 36 },
-  Budapest: { x: 63, y: 50 },
-  Lisbon: { x: 14, y: 72 },
-  Copenhagen: { x: 50, y: 28 },
-  Florence: { x: 51, y: 63 },
-  Madrid: { x: 22, y: 66 },
-  Barcelona: { x: 30, y: 62 },
-  Berlin: { x: 54, y: 32 },
-  London: { x: 32, y: 32 },
-  Dublin: { x: 22, y: 30 },
-  Athens: { x: 70, y: 72 },
-  Oslo: { x: 50, y: 18 },
-  Stockholm: { x: 58, y: 18 },
-  Helsinki: { x: 68, y: 16 },
-  Warsaw: { x: 66, y: 34 },
-};
 
 function StatBox({
   icon: Icon,
@@ -68,6 +46,7 @@ function Stats() {
   const { data } = useTours();
   const all = data?.all ?? [];
   const completedTours = data?.completed ?? [];
+  const plannedTours = data?.upcoming ?? [];
 
   const cities = Array.from(new Set(all.map((t) => t.city)));
   const countries = new Set(all.map((t) => t.country)).size;
@@ -75,7 +54,19 @@ function Stats() {
   const walkingHours = Math.round(
     completedTours.reduce((s, t) => s + (t.durationMin ?? 0), 0) / 60,
   );
-  const uploadedVideos = completedTours.filter((t) => t.youtube).length;
+  const uploadedVideos = completedTours.filter((t) => !!t.youtube).length;
+
+  const coords = useCityCoords(all.map((t) => ({ city: t.city, country: t.country })));
+  const positioned = all
+    .map((t) => {
+      const p = coords[`${t.city}|${t.country}`];
+      if (!p) return null;
+      const { x, y } = projectEurope(p);
+      return { tour: t, x, y };
+    })
+    .filter((v): v is { tour: typeof all[number]; x: number; y: number } => !!v);
+
+  const completedPositions = positioned.filter((p) => p.tour.status === "Completed");
 
   return (
     <div className="space-y-8">
@@ -123,40 +114,36 @@ function Stats() {
                 stroke="oklch(0.72 0.18 50 / 0.25)"
                 strokeWidth="0.3"
               />
-              {completedTours.map((t, i) => {
-                const a = cityCoords[t.city];
-                const next = completedTours[(i + 1) % completedTours.length];
-                const b = cityCoords[next.city];
-                if (!a || !b || completedTours.length < 2) return null;
+              {completedPositions.map((p, i) => {
+                const next = completedPositions[(i + 1) % completedPositions.length];
+                if (!next || completedPositions.length < 2) return null;
                 return (
                   <line
-                    key={t.id}
-                    x1={a.x}
-                    y1={a.y * 0.6}
-                    x2={b.x}
-                    y2={b.y * 0.6}
+                    key={p.tour.id}
+                    x1={p.x}
+                    y1={p.y}
+                    x2={next.x}
+                    y2={next.y}
                     stroke="oklch(0.72 0.18 50 / 0.4)"
                     strokeWidth="0.2"
                     strokeDasharray="0.6 0.6"
                   />
                 );
               })}
-              {cities.map((c) => {
-                const p = cityCoords[c];
-                if (!p) return null;
-                const isCompleted = completedTours.some((t) => t.city === c);
+              {positioned.map((p) => {
+                const isCompleted = p.tour.status === "Completed";
                 return (
-                  <g key={c}>
+                  <g key={p.tour.id}>
                     <circle
                       cx={p.x}
-                      cy={p.y * 0.6}
+                      cy={p.y}
                       r={isCompleted ? 1.1 : 0.8}
                       fill={isCompleted ? "oklch(0.72 0.18 50)" : "oklch(0.92 0.03 85 / 0.7)"}
                     />
                     {isCompleted && (
                       <circle
                         cx={p.x}
-                        cy={p.y * 0.6}
+                        cy={p.y}
                         r="2.2"
                         fill="none"
                         stroke="oklch(0.72 0.18 50 / 0.35)"
@@ -166,17 +153,22 @@ function Stats() {
                     )}
                     <text
                       x={p.x + 1.5}
-                      y={p.y * 0.6 + 0.6}
+                      y={p.y + 0.6}
                       fontSize="1.6"
                       fill="oklch(0.92 0.03 85 / 0.8)"
                       fontFamily="Inter"
                     >
-                      {c}
+                      {p.tour.city}
                     </text>
                   </g>
                 );
               })}
             </svg>
+            {all.length === 0 && (
+              <div className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
+                Ingen turer ennå.
+              </div>
+            )}
           </div>
         </div>
 
@@ -208,6 +200,16 @@ function Stats() {
                 </div>
               ))
             )}
+          </div>
+          <div className="mt-6 pt-4 border-t border-border/40 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <div className="text-muted-foreground text-[10px] uppercase tracking-[0.2em]">Planned</div>
+              <div className="text-cream font-display text-xl mt-1">{plannedTours.length}</div>
+            </div>
+            <div>
+              <div className="text-muted-foreground text-[10px] uppercase tracking-[0.2em]">Completed</div>
+              <div className="text-cream font-display text-xl mt-1">{completedTours.length}</div>
+            </div>
           </div>
         </div>
       </section>
