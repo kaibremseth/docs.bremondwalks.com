@@ -2,11 +2,18 @@ import { useState } from "react";
 import type { Tour } from "@/lib/data";
 import { useAuth } from "@/hooks/useAuth";
 import { useDeleteTour } from "@/hooks/useDeleteTour";
+import { useWeather } from "@/hooks/useWeather";
 import {
   MapPin,
   Calendar,
   Cloud,
-  Moon,
+  Sun,
+  CloudRain,
+  CloudSnow,
+  CloudLightning,
+  CloudFog,
+  Wind,
+  Droplets,
   Play,
   Footprints,
   Clock,
@@ -25,10 +32,89 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-function WeatherIcon({ kind }: { kind?: Tour["weatherIcon"] }) {
-  if (kind === "cloud") return <Cloud className="h-3.5 w-3.5" />;
-  return <Moon className="h-3.5 w-3.5" />;
+function WeatherGlyph({ kind, className }: { kind: string; className?: string }) {
+  const cls = className ?? "h-3.5 w-3.5";
+  switch (kind) {
+    case "sun":
+      return <Sun className={cls} />;
+    case "rain":
+      return <CloudRain className={cls} />;
+    case "snow":
+      return <CloudSnow className={cls} />;
+    case "storm":
+      return <CloudLightning className={cls} />;
+    case "fog":
+      return <CloudFog className={cls} />;
+    default:
+      return <Cloud className={cls} />;
+  }
 }
+
+function TourWeather({ tour }: { tour: Tour }) {
+  const { data, isLoading, isError } = useWeather(tour.city, tour.country, tour.date);
+
+  if (isLoading) {
+    return (
+      <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 text-[10px] text-muted-foreground animate-pulse">
+        Loading weather…
+      </div>
+    );
+  }
+  if (isError || !data) {
+    return (
+      <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 text-[10px] text-muted-foreground">
+        Weather forecast not available yet.
+      </div>
+    );
+  }
+  if (data.status === "too_far") {
+    return (
+      <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 text-[10px] text-muted-foreground">
+        Weather forecast not available yet.
+      </div>
+    );
+  }
+  if (data.status === "not_found") {
+    return (
+      <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 text-[10px] text-muted-foreground">
+        Weather location not found.
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 space-y-1.5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 text-cream/90">
+          <WeatherGlyph kind={data.icon} className="h-4 w-4 text-primary" />
+          <span className="text-sm font-medium">
+            {data.tempMax}° / {data.tempMin}°
+          </span>
+          <span className="text-[10px] uppercase tracking-[0.15em] text-cream/60">
+            {data.condition}
+          </span>
+        </div>
+        <span className="text-[10px] text-muted-foreground">
+          {new Date(data.date).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+          })}
+        </span>
+      </div>
+      <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <Wind className="h-3 w-3" /> {data.windKmh} km/h
+        </span>
+        {data.precipitationChance !== null && (
+          <span className="flex items-center gap-1">
+            <Droplets className="h-3 w-3" /> {data.precipitationChance}%
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 
 export function TourCard({ tour }: { tour: Tour }) {
   const completed = tour.status === "Completed";
@@ -70,12 +156,8 @@ export function TourCard({ tour }: { tour: Tour }) {
 
         {/* Map / weather + admin delete */}
         <div className="absolute top-3 right-3 flex gap-2">
-          {!completed && tour.weather && (
-            <div className="glass-strong rounded-full px-2.5 py-1 text-[10px] flex items-center gap-1.5 text-cream/90">
-              <WeatherIcon kind={tour.weatherIcon} />
-              {tour.weather}
-            </div>
-          )}
+          {/* live weather pill rendered inline below for planned tours */}
+
           {completed && tour.youtube && (
             <a
               href={tour.youtube}
@@ -164,33 +246,8 @@ export function TourCard({ tour }: { tour: Tour }) {
           {tour.notes}
         </p>
 
-        {!completed && (
-          <div className="rounded-lg border border-border/60 bg-navy/40 p-2.5 flex items-center gap-2">
-            <div className="relative h-12 w-16 rounded-md overflow-hidden border border-border/60 shrink-0">
-              {/* mini map preview */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_40%,oklch(0.72_0.18_50/0.4),transparent_50%),linear-gradient(135deg,oklch(0.22_0.04_255),oklch(0.16_0.03_255))]" />
-              <svg
-                viewBox="0 0 64 48"
-                className="absolute inset-0 h-full w-full opacity-60"
-              >
-                <path
-                  d="M2 30 Q 16 10 32 24 T 62 18"
-                  stroke="oklch(0.72 0.18 50)"
-                  strokeWidth="1"
-                  fill="none"
-                  strokeDasharray="2 2"
-                />
-                <circle cx="32" cy="24" r="2" fill="oklch(0.72 0.18 50)" />
-              </svg>
-            </div>
-            <div className="text-[10px] text-muted-foreground leading-tight">
-              <div className="uppercase tracking-[0.2em] text-cream/70">
-                Route preview
-              </div>
-              <div>{tour.city} centre · scouted</div>
-            </div>
-          </div>
-        )}
+        {!completed && <TourWeather tour={tour} />}
+
       </div>
     </article>
   );
