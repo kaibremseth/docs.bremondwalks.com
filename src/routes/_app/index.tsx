@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { TourCard } from "@/components/TourCard";
 import { useTours } from "@/hooks/useTours";
+import { useYouTube } from "@/hooks/useYouTube";
 import { useAuth } from "@/hooks/useAuth";
 import { useT } from "@/i18n/LanguageProvider";
 import heroImg from "@/assets/hero.jpg";
@@ -34,6 +35,7 @@ export const Route = createFileRoute("/_app/")({
 
 function Dashboard() {
   const { data } = useTours();
+  const { data: yt } = useYouTube();
   const { isAdmin } = useAuth();
   const { t } = useT();
   const upcoming = data?.upcoming ?? [];
