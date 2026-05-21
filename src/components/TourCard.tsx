@@ -19,7 +19,6 @@ import {
   Footprints,
   Clock,
   Trash2,
-  AlertTriangle,
   Pencil,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
