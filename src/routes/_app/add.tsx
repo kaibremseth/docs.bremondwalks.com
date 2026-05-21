@@ -122,8 +122,14 @@ function AddTour() {
         youtube_url: youtube,
         distance_km,
         duration_min,
+        filming_tip_id: status === "Planned" ? filmingTipId : null,
+        custom_filming_tip:
+          status === "Planned" && customFilmingTip.trim()
+            ? customFilmingTip.trim()
+            : null,
       });
       if (error) throw error;
+
       toast.success(t("add.savedToast"));
       addNotification(
         status === "Completed"
