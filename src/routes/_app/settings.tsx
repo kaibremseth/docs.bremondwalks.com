@@ -3,6 +3,8 @@ import { PageHeader } from "@/components/PageHeader";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LanguageSelector } from "@/components/LanguageSelector";
+import { useT } from "@/i18n/LanguageProvider";
 
 export const Route = createFileRoute("/_app/settings")({
   head: () => ({
@@ -32,51 +34,59 @@ function Row({
 }
 
 function Settings() {
+  const { t } = useT();
   return (
     <div>
       <PageHeader
-        eyebrow="Studio"
-        title="Settings"
-        subtitle="Tune your creator studio — brand, uploads, notifications."
+        eyebrow={t("settings.eyebrow")}
+        title={t("settings.title")}
+        subtitle={t("settings.sub")}
       />
 
       <div className="grid lg:grid-cols-3 gap-6 animate-fade-up">
         <div className="lg:col-span-2 glass-strong rounded-2xl p-6 md:p-8">
-          <h3 className="font-display text-xl text-cream mb-2">Brand</h3>
+          <h3 className="font-display text-xl text-cream mb-2">{t("settings.brand")}</h3>
           <div className="grid md:grid-cols-2 gap-5 mt-4">
             <div className="space-y-2">
-              <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Channel name</Label>
+              <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                {t("settings.channelName")}
+              </Label>
               <Input defaultValue="BremondWalks" className="bg-navy/40 border-border/60 h-11 text-cream" />
             </div>
             <div className="space-y-2">
-              <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">Tagline</Label>
+              <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+                {t("settings.tagline")}
+              </Label>
               <Input defaultValue="4K Walking Tours Across Europe" className="bg-navy/40 border-border/60 h-11 text-cream" />
             </div>
           </div>
 
-          <h3 className="font-display text-xl text-cream mt-10 mb-2">Preferences</h3>
+          <h3 className="font-display text-xl text-cream mt-10 mb-2">{t("settings.preferences")}</h3>
           <div>
+            <Row title={t("settings.language")} description={t("settings.languageDesc")}>
+              <LanguageSelector />
+            </Row>
             <Row
-              title="Cinematic mode"
-              description="Letterbox previews, grain overlay, dimmed UI chrome during playback."
+              title={t("settings.cinematicMode")}
+              description={t("settings.cinematicModeDesc")}
             >
               <Switch defaultChecked />
             </Row>
             <Row
-              title="Upload notifications"
-              description="Get a gentle ping when a new 4K render finishes processing."
+              title={t("settings.uploadNotif")}
+              description={t("settings.uploadNotifDesc")}
             >
               <Switch defaultChecked />
             </Row>
             <Row
-              title="Auto-archive completed tours"
-              description="Move tours to the archive 7 days after upload."
+              title={t("settings.autoArchive")}
+              description={t("settings.autoArchiveDesc")}
             >
               <Switch />
             </Row>
             <Row
-              title="Weather sync"
-              description="Pull live weather for upcoming destinations."
+              title={t("settings.weatherSync")}
+              description={t("settings.weatherSyncDesc")}
             >
               <Switch defaultChecked />
             </Row>
@@ -86,22 +96,22 @@ function Settings() {
         <div className="space-y-5">
           <div className="glass rounded-2xl p-6">
             <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              Storage
+              {t("settings.storage")}
             </div>
             <div className="font-display text-3xl text-cream mt-2">128 GB</div>
-            <div className="text-[11px] text-muted-foreground">of 500 GB used</div>
+            <div className="text-[11px] text-muted-foreground">
+              {t("settings.storageUsed", { total: "500 GB" })}
+            </div>
             <div className="mt-3 h-1.5 rounded-full bg-navy/60 overflow-hidden">
               <div className="h-full w-1/4 bg-gradient-to-r from-primary/60 to-primary" />
             </div>
           </div>
           <div className="glass rounded-2xl p-6">
             <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-              Tier
+              {t("settings.tier")}
             </div>
-            <div className="font-display text-2xl text-cream mt-2">Creator · Pro</div>
-            <p className="text-xs text-muted-foreground mt-2">
-              4K rendering, unlimited European archives, priority uploads.
-            </p>
+            <div className="font-display text-2xl text-cream mt-2">{t("settings.tierName")}</div>
+            <p className="text-xs text-muted-foreground mt-2">{t("settings.tierBody")}</p>
           </div>
         </div>
       </div>
