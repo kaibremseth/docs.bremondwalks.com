@@ -26,16 +26,17 @@ import {
 
 import { useAuth } from "@/hooks/useAuth";
 import { useTours } from "@/hooks/useTours";
+import { useT } from "@/i18n/LanguageProvider";
 
 const baseItems = [
-  { title: "Dashboard", url: "/", icon: LayoutDashboard, adminOnly: false },
-  { title: "Upcoming Tours", url: "/upcoming", icon: CalendarClock, adminOnly: false },
-  { title: "Completed Tours", url: "/completed", icon: Film, adminOnly: false },
-  { title: "Add Tour", url: "/add", icon: Plus, adminOnly: true },
-  { title: "Cities", url: "/cities", icon: MapPin, adminOnly: false },
-  { title: "Filming Tips", url: "/tips", icon: Lightbulb, adminOnly: false },
-  { title: "Statistics", url: "/statistics", icon: BarChart3, adminOnly: false },
-  { title: "Settings", url: "/settings", icon: Settings, adminOnly: true },
+  { key: "nav.dashboard", url: "/", icon: LayoutDashboard, adminOnly: false },
+  { key: "nav.upcoming", url: "/upcoming", icon: CalendarClock, adminOnly: false },
+  { key: "nav.completed", url: "/completed", icon: Film, adminOnly: false },
+  { key: "nav.add", url: "/add", icon: Plus, adminOnly: true },
+  { key: "nav.cities", url: "/cities", icon: MapPin, adminOnly: false },
+  { key: "nav.tips", url: "/tips", icon: Lightbulb, adminOnly: false },
+  { key: "nav.statistics", url: "/statistics", icon: BarChart3, adminOnly: false },
+  { key: "nav.settings", url: "/settings", icon: Settings, adminOnly: true },
 ];
 
 export function AppSidebar() {
