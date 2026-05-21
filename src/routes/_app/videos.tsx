@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useYouTube } from "@/hooks/useYouTube";
 import { useT } from "@/i18n/LanguageProvider";
 import { Youtube, ExternalLink } from "lucide-react";
+import { VideoCardSkeleton } from "@/components/Skeletons";
 
 export const Route = createFileRoute("/_app/videos")({
   head: () => ({
@@ -28,7 +29,13 @@ function VideosPage() {
       />
 
       {isLoading && (
-        <div className="text-sm text-muted-foreground">{t("videos.loading")}</div>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} style={{ animationDelay: `${i * 60}ms` }} className="animate-fade-up">
+              <VideoCardSkeleton />
+            </div>
+          ))}
+        </div>
       )}
       {error && (
         <div className="glass rounded-2xl p-6 text-sm text-muted-foreground">

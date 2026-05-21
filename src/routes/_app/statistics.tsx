@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { useTours } from "@/hooks/useTours";
-import { useCityCoords, projectEurope } from "@/hooks/useGeocode";
+import { EuropeMap } from "@/components/EuropeMap";
 import { Footprints, Film, Globe2, Clock, MapPin } from "lucide-react";
 import { useT } from "@/i18n/LanguageProvider";
 
@@ -58,17 +58,7 @@ function Stats() {
   );
   const uploadedVideos = completedTours.filter((t) => !!t.youtube).length;
 
-  const coords = useCityCoords(all.map((t) => ({ city: t.city, country: t.country })));
-  const positioned = all
-    .map((t) => {
-      const p = coords[`${t.city}|${t.country}`];
-      if (!p) return null;
-      const { x, y } = projectEurope(p);
-      return { tour: t, x, y };
-    })
-    .filter((v): v is { tour: typeof all[number]; x: number; y: number } => !!v);
 
-  const completedPositions = positioned.filter((p) => p.tour.status === "Completed");
 
   return (
     <div className="space-y-8">
@@ -86,8 +76,8 @@ function Stats() {
       </section>
 
       <section className="grid lg:grid-cols-3 gap-5 animate-fade-up" style={{ animationDelay: "100ms" }}>
-        <div className="lg:col-span-2 glass-strong rounded-2xl p-6 relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
+        <div className="lg:col-span-2 glass-strong rounded-2xl p-6 relative overflow-hidden ambient-shadow">
+          <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
             <div>
               <div className="text-[10px] uppercase tracking-[0.25em] text-primary/90">{t("stats.atlas")}</div>
               <h3 className="font-display text-2xl text-cream mt-1">{t("stats.europeCoverage")}</h3>
@@ -102,77 +92,10 @@ function Stats() {
             </div>
           </div>
 
-          <div className="relative aspect-[16/10] rounded-xl overflow-hidden border border-border/40 bg-navy/40">
-            <svg viewBox="0 0 100 60" className="absolute inset-0 h-full w-full">
-              <defs>
-                <radialGradient id="land" cx="50%" cy="50%" r="60%">
-                  <stop offset="0%" stopColor="oklch(0.27 0.04 255)" />
-                  <stop offset="100%" stopColor="oklch(0.17 0.03 255)" />
-                </radialGradient>
-              </defs>
-              <path
-                d="M8 30 Q 6 20 14 14 Q 22 6 32 10 Q 40 2 50 8 Q 62 4 72 12 Q 82 14 86 22 Q 92 28 88 36 Q 86 46 78 50 Q 70 56 60 54 Q 52 60 42 56 Q 32 58 24 52 Q 14 50 10 42 Q 6 36 8 30 Z"
-                fill="url(#land)"
-                stroke="oklch(0.72 0.18 50 / 0.25)"
-                strokeWidth="0.3"
-              />
-              {completedPositions.map((p, i) => {
-                const next = completedPositions[(i + 1) % completedPositions.length];
-                if (!next || completedPositions.length < 2) return null;
-                return (
-                  <line
-                    key={p.tour.id}
-                    x1={p.x}
-                    y1={p.y}
-                    x2={next.x}
-                    y2={next.y}
-                    stroke="oklch(0.72 0.18 50 / 0.4)"
-                    strokeWidth="0.2"
-                    strokeDasharray="0.6 0.6"
-                  />
-                );
-              })}
-              {positioned.map((p) => {
-                const isCompleted = p.tour.status === "Completed";
-                return (
-                  <g key={p.tour.id}>
-                    <circle
-                      cx={p.x}
-                      cy={p.y}
-                      r={isCompleted ? 1.1 : 0.8}
-                      fill={isCompleted ? "oklch(0.72 0.18 50)" : "oklch(0.92 0.03 85 / 0.7)"}
-                    />
-                    {isCompleted && (
-                      <circle
-                        cx={p.x}
-                        cy={p.y}
-                        r="2.2"
-                        fill="none"
-                        stroke="oklch(0.72 0.18 50 / 0.35)"
-                        strokeWidth="0.2"
-                        className="animate-glow-pulse"
-                      />
-                    )}
-                    <text
-                      x={p.x + 1.5}
-                      y={p.y + 0.6}
-                      fontSize="1.6"
-                      fill="oklch(0.92 0.03 85 / 0.8)"
-                      fontFamily="Inter"
-                    >
-                      {p.tour.city}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-            {all.length === 0 && (
-              <div className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
-                {t("stats.noTours")}
-              </div>
-            )}
-          </div>
+          <EuropeMap tours={all} emptyLabel={t("stats.noTours")} />
         </div>
+
+
 
         <div className="glass rounded-2xl p-6">
           <div className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">

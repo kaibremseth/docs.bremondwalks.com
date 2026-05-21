@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { TourCard } from "@/components/TourCard";
+import { FeaturedLatestWalk } from "@/components/FeaturedLatestWalk";
+import { EuropeMap } from "@/components/EuropeMap";
 import { useTours } from "@/hooks/useTours";
 import { useYouTube } from "@/hooks/useYouTube";
 import { useAuth } from "@/hooks/useAuth";
@@ -98,6 +100,10 @@ function Dashboard() {
         </div>
       </section>
 
+      <FeaturedLatestWalk tour={completed[0]} />
+
+
+
       <section className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-4 animate-fade-up" style={{ animationDelay: "100ms" }}>
         {statCards.map((s) => (
           <div key={s.label} className="relative glass rounded-2xl p-5 hover:border-primary/30 transition-colors overflow-hidden">
@@ -161,6 +167,32 @@ function Dashboard() {
           </ul>
         </div>
       </section>
+
+      {all.length > 0 && (
+        <section className="animate-fade-up" style={{ animationDelay: "220ms" }}>
+          <div className="glass-strong rounded-2xl p-4 md:p-6 ambient-shadow">
+            <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.3em] text-primary/90">Atlas</div>
+                <h3 className="font-display text-2xl text-cream mt-1">Across Europe</h3>
+              </div>
+              <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_var(--ember)]" />
+                  Filmed
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-cream/60" />
+                  Planned
+                </span>
+              </div>
+            </div>
+            <EuropeMap tours={all} emptyLabel="No tours mapped yet" />
+          </div>
+        </section>
+      )}
+
+
 
       {isAdmin && pending.length > 0 && (
         <section className="animate-fade-up" style={{ animationDelay: "250ms" }}>
