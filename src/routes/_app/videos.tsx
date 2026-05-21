@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { useYouTube } from "@/hooks/useYouTube";
 import { useT } from "@/i18n/LanguageProvider";
 import { Youtube, ExternalLink } from "lucide-react";
+import { VideoCardSkeleton } from "@/components/Skeletons";
 
 export const Route = createFileRoute("/_app/videos")({
   head: () => ({
