@@ -30,7 +30,16 @@ export type Tour = {
   durationMin?: number;
   steps?: number;
   atmosphereTags?: string[];
+  filmingTipId?: string | null;
+  customFilmingTip?: string | null;
+  filmingTip?: {
+    id: string;
+    title: string;
+    description: string;
+    category?: string | null;
+  } | null;
 };
+
 
 export const upcomingTours: Tour[] = [
   {
