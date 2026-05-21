@@ -10,13 +10,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { UploadCloud, Youtube, MapPin, Calendar, Footprints, Clock, Lock } from "lucide-react";
+import { Youtube, MapPin, Calendar, Footprints, Clock, Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNotifications } from "@/hooks/useNotifications";
+import { ImageUpload } from "@/components/ImageUpload";
 
 export const Route = createFileRoute("/_app/add")({
   head: () => ({
