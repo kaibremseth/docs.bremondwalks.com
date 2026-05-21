@@ -134,6 +134,23 @@ function Settings() {
         </div>
       </div>
 
+      <div className="mt-6 glass-strong rounded-2xl p-6 md:p-8 animate-fade-up">
+        <div className="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <h3 className="font-display text-xl text-cream">{t("settings.atmosphere")}</h3>
+            <p className="text-xs text-muted-foreground mt-1 max-w-md">
+              {t("settings.atmosphereDesc")}
+            </p>
+          </div>
+          <a
+            href="/atmosphere"
+            className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-5 py-2 text-xs uppercase tracking-[0.2em] font-medium hover:shadow-[0_0_20px_oklch(0.72_0.18_50/0.5)] transition-all"
+          >
+            {t("settings.openAtmosphere")}
+          </a>
+        </div>
+      </div>
+
       <DiscordSettingsPanel />
     </div>
   );
