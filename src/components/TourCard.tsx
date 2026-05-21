@@ -185,6 +185,17 @@ export function TourCard({ tour }: { tour: Tour }) {
               aria-label="Laster adminverktøy"
             />
           )}
+          {isAdmin && !isAdminLoading && pending && (
+            <Link
+              to="/edit/$id"
+              params={{ id: tour.id }}
+              className="glass-strong rounded-full h-8 px-3 grid place-items-center gap-1.5 text-amber-200 hover:bg-amber-500/20 transition-colors text-[10px] uppercase tracking-[0.15em] inline-flex"
+              aria-label="Fill in tour details"
+            >
+              <Pencil className="h-3 w-3" />
+              Complete
+            </Link>
+          )}
           {isAdmin && !isAdminLoading && (
             <AlertDialog open={open} onOpenChange={setOpen}>
               <AlertDialogTrigger asChild>
