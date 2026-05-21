@@ -49,16 +49,7 @@ function AppHeader() {
         <span>{isAdmin ? t("top.creatorStudio") : t("top.visitor")}</span>
       </div>
       <div className="ml-auto flex items-center gap-2">
-        <div className="hidden md:flex items-center gap-2 rounded-full glass px-3 py-1.5 text-xs text-muted-foreground w-64">
-          <Search className="h-3.5 w-3.5" />
-          <input
-            className="bg-transparent outline-none flex-1 text-cream placeholder:text-muted-foreground"
-            placeholder={t("top.search")}
-          />
-          <kbd className="text-[10px] px-1.5 py-0.5 rounded border border-border/60 text-muted-foreground">
-            ⌘K
-          </kbd>
-        </div>
+        <GlobalSearch className="hidden sm:block" />
         <LanguageSelector />
         <NotificationBell />
         {user ? (
