@@ -40,6 +40,7 @@ function Dashboard() {
   const { t } = useT();
   const upcoming = data?.upcoming ?? [];
   const completed = data?.completed ?? [];
+  const pending = data?.pending ?? [];
   const all = data?.all ?? [];
   const next = upcoming[0];
 
@@ -160,6 +161,55 @@ function Dashboard() {
           </ul>
         </div>
       </section>
+
+      {isAdmin && pending.length > 0 && (
+        <section className="animate-fade-up" style={{ animationDelay: "250ms" }}>
+          <div className="glass-strong rounded-2xl p-6 border border-amber-400/30">
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.3em] text-amber-300">
+                  Imported from YouTube
+                </div>
+                <h3 className="font-display text-2xl text-cream mt-1">
+                  {pending.length} {pending.length === 1 ? "draft needs" : "drafts need"} details
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Add city, distance and duration so each walk counts toward your real statistics.
+                </p>
+              </div>
+            </div>
+            <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {pending.slice(0, 6).map((tour) => (
+                <li key={tour.id}>
+                  <Link
+                    to="/edit/$id"
+                    params={{ id: tour.id }}
+                    className="group flex items-center gap-3 rounded-xl border border-amber-400/20 bg-amber-500/5 p-3 hover:bg-amber-500/10 hover:border-amber-400/40 transition-colors"
+                  >
+                    <div className="relative h-12 w-16 rounded-lg overflow-hidden border border-border/40 shrink-0">
+                      <img
+                        src={tour.thumbnail}
+                        alt={tour.title}
+                        loading="lazy"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm text-cream truncate group-hover:text-amber-200 transition-colors">
+                        {tour.title}
+                      </div>
+                      <div className="text-[11px] text-amber-300/80 uppercase tracking-[0.2em] mt-0.5">
+                        Needs Details
+                      </div>
+                    </div>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-amber-300 shrink-0" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="animate-fade-up" style={{ animationDelay: "300ms" }}>
         <PageHeader
