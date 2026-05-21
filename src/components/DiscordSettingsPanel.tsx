@@ -11,6 +11,8 @@ import {
   updateDiscordSettings,
   testDiscord,
 } from "@/lib/discord.functions";
+
+type UpdatePatch = Parameters<typeof updateDiscordSettings>[0] extends { data: infer D } ? D : never;
 import { useAuth } from "@/hooks/useAuth";
 import { useT } from "@/i18n/LanguageProvider";
 
