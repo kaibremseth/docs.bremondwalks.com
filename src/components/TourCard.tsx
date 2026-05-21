@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Tour } from "@/lib/data";
+import { useT } from "@/i18n/LanguageProvider";
 import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { useDeleteTour } from "@/hooks/useDeleteTour";
