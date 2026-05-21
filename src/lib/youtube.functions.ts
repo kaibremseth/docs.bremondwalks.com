@@ -104,22 +104,61 @@ function parseFeed(xml: string): YouTubeVideo[] {
 
 const CHANNEL_HANDLE = "@bremondwalks";
 
+async function fetchFeed(): Promise<{
+  channelId: string;
+  channelTitle: string;
+  videos: YouTubeVideo[];
+}> {
+  const channelId = await resolveChannelId(CHANNEL_HANDLE);
+  // Cache-bust so YouTube's CDN and any in-between proxies don't serve a stale feed.
+  const url = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}&_=${Date.now()}`;
+  const res = await fetch(url, {
+    headers: {
+      accept: "application/atom+xml,application/xml",
+      "cache-control": "no-cache",
+      pragma: "no-cache",
+    },
+    // @ts-expect-error - Cloudflare-specific hint; harmless elsewhere
+    cf: { cacheTtl: 0, cacheEverything: false },
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    console.error("[youtube] RSS fetch failed", res.status, detail.slice(0, 200));
+    throw new Error(`YouTube RSS returned ${res.status}`);
+  }
+  const xml = await res.text();
+  const videos = parseFeed(xml);
+  return {
+    channelId,
+    channelTitle: videos[0]?.channelTitle ?? "BremondWalks",
+    videos,
+  };
+}
+
 export const fetchYouTubeVideos = createServerFn({ method: "GET" }).handler(
-  async (): Promise<{ channelId: string; channelTitle: string; videos: YouTubeVideo[] }> => {
-    const channelId = await resolveChannelId(CHANNEL_HANDLE);
-    const res = await fetch(
-      `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}`,
-      { headers: { accept: "application/atom+xml,application/xml" } },
-    );
-    if (!res.ok) {
-      throw new Error(`YouTube RSS returned ${res.status}`);
+  async () => {
+    try {
+      return await fetchFeed();
+    } catch (err) {
+      console.error("[youtube] fetchYouTubeVideos error", err);
+      throw err;
     }
-    const xml = await res.text();
-    const videos = parseFeed(xml);
-    return {
-      channelId,
-      channelTitle: videos[0]?.channelTitle ?? "BremondWalks",
-      videos,
-    };
+  },
+);
+
+// Admin-triggered manual refresh: bypasses caches, returns the latest entry
+// so the client can immediately ping Discord via notifyNewYouTubeUpload.
+export const refreshYouTubeFeed = createServerFn({ method: "POST" }).handler(
+  async () => {
+    try {
+      const result = await fetchFeed();
+      console.log(
+        `[youtube] manual refresh ok · ${result.videos.length} videos · latest=${result.videos[0]?.id ?? "none"}`,
+      );
+      return { ...result, refreshedAt: new Date().toISOString() };
+    } catch (err) {
+      console.error("[youtube] manual refresh failed", err);
+      throw err;
+    }
   },
 );

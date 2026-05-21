@@ -5,12 +5,14 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { MessageCircle, Send, ShieldCheck } from "lucide-react";
+import { MessageCircle, Send, ShieldCheck, RefreshCw } from "lucide-react";
 import {
   getDiscordSettings,
   updateDiscordSettings,
   testDiscord,
+  notifyNewYouTubeUpload,
 } from "@/lib/discord.functions";
+import { refreshYouTubeFeed } from "@/lib/youtube.functions";
 
 type UpdatePatch = {
   webhook_url?: string | null;
@@ -30,6 +32,8 @@ export function DiscordSettingsPanel() {
   const getFn = useServerFn(getDiscordSettings);
   const updateFn = useServerFn(updateDiscordSettings);
   const testFn = useServerFn(testDiscord);
+  const refreshFn = useServerFn(refreshYouTubeFeed);
+  const notifyFn = useServerFn(notifyNewYouTubeUpload);
 
   const { data, isLoading } = useQuery({
     queryKey: ["discord-settings"],
@@ -45,6 +49,7 @@ export function DiscordSettingsPanel() {
   const [postYtNew, setPostYtNew] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (!data) return;
@@ -88,6 +93,37 @@ export function DiscordSettingsPanel() {
       setTesting(false);
     }
   }
+
+  async function runRefresh() {
+    setRefreshing(true);
+    try {
+      const result = await refreshFn();
+      await qc.invalidateQueries({ queryKey: ["youtube"] });
+      const latest = result.videos?.[0];
+      if (latest) {
+        // Server-side dedupe via last_seen_video_id ensures we only post truly new uploads.
+        await notifyFn({
+          data: {
+            id: latest.id,
+            title: latest.title,
+            url: latest.url,
+            thumbnail: latest.thumbnail ?? null,
+            publishedAt: latest.publishedAt ?? null,
+          },
+        });
+      }
+      toast.success(
+        latest
+          ? `Refreshed · latest: ${latest.title.slice(0, 60)}`
+          : "Refreshed YouTube feed",
+      );
+    } catch (err) {
+      toast.error(`YouTube refresh failed: ${(err as Error).message}`);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
 
   return (
     <div className="glass-strong rounded-2xl p-6 md:p-8 mt-6">
@@ -191,15 +227,26 @@ export function DiscordSettingsPanel() {
         <div className="text-[11px] text-muted-foreground">
           {isLoading ? t("common.loading") : null}
         </div>
-        <button
-          type="button"
-          onClick={runTest}
-          disabled={testing || !data?.hasWebhook}
-          className="inline-flex items-center gap-2 rounded-full glass border-cream/20 px-4 py-2 text-xs text-cream hover:border-primary/40 transition-colors disabled:opacity-50"
-        >
-          <Send className="h-3.5 w-3.5" />
-          {testing ? t("discord.sending") : t("discord.sendTest")}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={runRefresh}
+            disabled={refreshing}
+            className="inline-flex items-center gap-2 rounded-full glass border-cream/20 px-4 py-2 text-xs text-cream hover:border-primary/40 transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            {refreshing ? "Refreshing…" : "Refresh YouTube Feed"}
+          </button>
+          <button
+            type="button"
+            onClick={runTest}
+            disabled={testing || !data?.hasWebhook}
+            className="inline-flex items-center gap-2 rounded-full glass border-cream/20 px-4 py-2 text-xs text-cream hover:border-primary/40 transition-colors disabled:opacity-50"
+          >
+            <Send className="h-3.5 w-3.5" />
+            {testing ? t("discord.sending") : t("discord.sendTest")}
+          </button>
+        </div>
       </div>
     </div>
   );
