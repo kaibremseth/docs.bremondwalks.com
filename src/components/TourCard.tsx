@@ -32,7 +32,7 @@ function WeatherIcon({ kind }: { kind?: Tour["weatherIcon"] }) {
 
 export function TourCard({ tour }: { tour: Tour }) {
   const completed = tour.status === "Completed";
-  const { isAdmin } = useAuth();
+  const { isAdmin, isAdminLoading, user } = useAuth();
   const { mutate: deleteTour, isPending } = useDeleteTour();
   const [open, setOpen] = useState(false);
 
@@ -87,7 +87,13 @@ export function TourCard({ tour }: { tour: Tour }) {
               <Play className="h-3.5 w-3.5 fill-current" />
             </a>
           )}
-          {isAdmin && (
+          {user && isAdminLoading && (
+            <div
+              className="glass-strong rounded-full h-8 w-8 animate-pulse border border-primary/30"
+              aria-label="Laster adminverktøy"
+            />
+          )}
+          {isAdmin && !isAdminLoading && (
             <AlertDialog open={open} onOpenChange={setOpen}>
               <AlertDialogTrigger asChild>
                 <button
