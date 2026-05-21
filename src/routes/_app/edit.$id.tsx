@@ -319,8 +319,18 @@ function EditTourPage() {
             </div>
             <div className="text-[11px] text-muted-foreground mt-2 text-center">
               Falls back to the YouTube thumbnail if left empty.
-            </div>
           </div>
+
+          <FilmingTipPicker
+            tipId={filmingTipId}
+            custom={customFilmingTip}
+            onChange={({ tipId, custom }) => {
+              setFilmingTipId(tipId);
+              setCustomFilmingTip(custom);
+            }}
+          />
+        </div>
+
         </div>
       </form>
     </div>
