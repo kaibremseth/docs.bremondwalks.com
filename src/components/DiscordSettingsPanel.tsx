@@ -49,6 +49,7 @@ export function DiscordSettingsPanel() {
   const [postYtNew, setPostYtNew] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     if (!data) return;
