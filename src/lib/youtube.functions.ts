@@ -129,13 +129,15 @@ function parseFeed(xml: string): YouTubeVideo[] {
 }
 
 const CHANNEL_HANDLE = "@bremondwalks";
+// Hardcoded channel ID for BremondWalks. Avoids flaky handle→ID HTML scraping.
+const KNOWN_CHANNEL_ID = "UCu-8n78-VAmrvAxpEi8isVQ";
 
 async function fetchFeed(): Promise<{
   channelId: string;
   channelTitle: string;
   videos: YouTubeVideo[];
 }> {
-  const channelId = await resolveChannelId(CHANNEL_HANDLE);
+  const channelId = KNOWN_CHANNEL_ID || (await resolveChannelId(CHANNEL_HANDLE));
   // Cache-bust so YouTube's CDN and any in-between proxies don't serve a stale feed.
   const url = `https://www.youtube.com/feeds/videos.xml?channel_id=${channelId}&_=${Date.now()}`;
   const res = await fetch(url, {
