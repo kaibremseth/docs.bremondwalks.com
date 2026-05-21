@@ -1,6 +1,29 @@
+import { useState } from "react";
 import type { Tour } from "@/lib/data";
-import { MapPin, Calendar, Cloud, Moon, Play, Footprints, Clock } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useDeleteTour } from "@/hooks/useDeleteTour";
+import {
+  MapPin,
+  Calendar,
+  Cloud,
+  Moon,
+  Play,
+  Footprints,
+  Clock,
+  Trash2,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 function WeatherIcon({ kind }: { kind?: Tour["weatherIcon"] }) {
   if (kind === "cloud") return <Cloud className="h-3.5 w-3.5" />;
@@ -9,6 +32,10 @@ function WeatherIcon({ kind }: { kind?: Tour["weatherIcon"] }) {
 
 export function TourCard({ tour }: { tour: Tour }) {
   const completed = tour.status === "Completed";
+  const { isAdmin } = useAuth();
+  const { mutate: deleteTour, isPending } = useDeleteTour();
+  const [open, setOpen] = useState(false);
+
   return (
     <article className="group relative overflow-hidden rounded-2xl glass hover:border-primary/40 transition-all duration-500 hover:-translate-y-1 hover:shadow-[0_20px_60px_-20px_oklch(0.72_0.18_50/0.4)]">
       <div className="relative aspect-[16/10] overflow-hidden">
@@ -41,7 +68,7 @@ export function TourCard({ tour }: { tour: Tour }) {
           </Badge>
         </div>
 
-        {/* Map / weather */}
+        {/* Map / weather + admin delete */}
         <div className="absolute top-3 right-3 flex gap-2">
           {!completed && tour.weather && (
             <div className="glass-strong rounded-full px-2.5 py-1 text-[10px] flex items-center gap-1.5 text-cream/90">
@@ -59,6 +86,38 @@ export function TourCard({ tour }: { tour: Tour }) {
             >
               <Play className="h-3.5 w-3.5 fill-current" />
             </a>
+          )}
+          {isAdmin && (
+            <AlertDialog open={open} onOpenChange={setOpen}>
+              <AlertDialogTrigger asChild>
+                <button
+                  className="glass-strong rounded-full h-8 w-8 grid place-items-center text-red-400 hover:bg-red-500/20 hover:text-red-300 transition-colors"
+                  aria-label="Slett tur"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="glass-strong border-border/60 bg-ink/95 text-cream">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Slett tur</AlertDialogTitle>
+                  <AlertDialogDescription className="text-cream/70">
+                    Er du sikker på at du vil slette <strong>{tour.title}</strong> ({tour.city})? Dette kan ikke angres.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel className="bg-transparent border-cream/20 text-cream hover:bg-cream/10">
+                    Avbryt
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => deleteTour(tour.id)}
+                    disabled={isPending}
+                    className="bg-red-500/80 text-white hover:bg-red-500 border-none"
+                  >
+                    {isPending ? "Sletter…" : "Slett"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
         </div>
 
