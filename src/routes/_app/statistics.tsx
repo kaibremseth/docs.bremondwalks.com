@@ -73,31 +73,31 @@ function Stats() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Journey · Numbers"
-        title="Statistics"
-        subtitle="Distance walked, hours filmed, and the European footprint of BremondWalks."
+        eyebrow={t("stats.eyebrow")}
+        title={t("stats.title")}
+        subtitle={t("stats.sub")}
       />
 
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-up">
-        <StatBox icon={Globe2} label="Countries" value={countries} hint="Visited" />
-        <StatBox icon={MapPin} label="Cities filmed" value={cities.length} hint="Across Europe" />
-        <StatBox icon={Clock} label="Walking hours" value={walkingHours} hint={`${totalKm.toFixed(1)} km on foot`} />
-        <StatBox icon={Film} label="Uploaded videos" value={uploadedVideos} hint="On YouTube in 4K" />
+        <StatBox icon={Globe2} label={t("stats.countries")} value={countries} hint={t("stats.visited")} />
+        <StatBox icon={MapPin} label={t("stats.citiesFilmed")} value={cities.length} hint={t("dash.hint.acrossEurope")} />
+        <StatBox icon={Clock} label={t("stats.walkingHours")} value={walkingHours} hint={t("stats.kmOnFoot", { km: totalKm.toFixed(1) })} />
+        <StatBox icon={Film} label={t("stats.uploadedVideos")} value={uploadedVideos} hint={t("stats.in4k")} />
       </section>
 
       <section className="grid lg:grid-cols-3 gap-5 animate-fade-up" style={{ animationDelay: "100ms" }}>
         <div className="lg:col-span-2 glass-strong rounded-2xl p-6 relative overflow-hidden">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <div className="text-[10px] uppercase tracking-[0.25em] text-primary/90">Atlas</div>
-              <h3 className="font-display text-2xl text-cream mt-1">Europe coverage</h3>
+              <div className="text-[10px] uppercase tracking-[0.25em] text-primary/90">{t("stats.atlas")}</div>
+              <h3 className="font-display text-2xl text-cream mt-1">{t("stats.europeCoverage")}</h3>
             </div>
             <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_var(--ember)]" /> Filmed
+                <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_10px_var(--ember)]" /> {t("stats.filmed")}
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-cream/60" /> Planned
+                <span className="h-2 w-2 rounded-full bg-cream/60" /> {t("stats.planned")}
               </span>
             </div>
           </div>
