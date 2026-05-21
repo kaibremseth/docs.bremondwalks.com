@@ -74,7 +74,7 @@ function EditTourPage() {
   useEffect(() => {
     if (tour) {
       setThumbnailUrl(tour.thumbnail.startsWith("http") ? tour.thumbnail : null);
-      setTags((tour.atmosphereTags ?? []).join(", "));
+      setTags(tour.atmosphereTags ?? []);
       setFilmingTipId(tour.filmingTipId ?? null);
       setCustomFilmingTip(tour.customFilmingTip ?? "");
     }
