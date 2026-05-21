@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useT } from "@/i18n/LanguageProvider";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -72,13 +73,8 @@ function useTips() {
   });
 }
 
-function TipForm({
-  tip,
-  onClose,
-}: {
-  tip?: Tip;
-  onClose: () => void;
-}) {
+function TipForm({ tip, onClose }: { tip?: Tip; onClose: () => void }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [title, setTitle] = useState(tip?.title ?? "");
   const [description, setDescription] = useState(tip?.description ?? "");
@@ -88,7 +84,7 @@ function TipForm({
 
   async function save() {
     if (!title.trim() || !description.trim()) {
-      toast.error("Tittel og beskrivelse er påkrevd.");
+      toast.error(t("tips.validation.required"));
       return;
     }
     setBusy(true);
@@ -99,13 +95,13 @@ function TipForm({
           .update({ title, description, category, image_url: imageUrl })
           .eq("id", tip.id);
         if (error) throw error;
-        toast.success("Tipset er oppdatert.");
+        toast.success(t("tips.toast.updated"));
       } else {
         const { error } = await supabase
           .from("filming_tips")
           .insert({ title, description, category, image_url: imageUrl });
         if (error) throw error;
-        toast.success("Tipset er lagt til.");
+        toast.success(t("tips.toast.created"));
       }
       qc.invalidateQueries({ queryKey: ["filming_tips"] });
       onClose();
@@ -120,18 +116,18 @@ function TipForm({
     <div className="space-y-4">
       <div className="space-y-2">
         <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          Tittel
+          {t("tips.field.title")}
         </Label>
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="f.eks. Skyt mellom 21:30 og 23:00"
+          placeholder={t("tips.field.titlePlaceholder")}
           className="bg-navy/40 border-border/60 text-cream"
         />
       </div>
       <div className="space-y-2">
         <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          Kategori
+          {t("tips.field.category")}
         </Label>
         <Select value={category} onValueChange={setCategory}>
           <SelectTrigger className="bg-navy/40 border-border/60 text-cream">
@@ -148,26 +144,26 @@ function TipForm({
       </div>
       <div className="space-y-2">
         <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          Beskrivelse
+          {t("tips.field.description")}
         </Label>
         <Textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={4}
-          placeholder="Beskriv tipset…"
+          placeholder={t("tips.field.descriptionPlaceholder")}
           className="bg-navy/40 border-border/60 text-cream resize-none"
         />
       </div>
       <div className="space-y-2">
         <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-          Bilde (valgfritt)
+          {t("tips.field.image")}
         </Label>
         <ImageUpload
           bucket="filming-tips"
           value={imageUrl}
           onChange={setImageUrl}
           aspect="video"
-          label="Last opp bilde"
+          label={t("tips.field.imageUpload")}
         />
       </div>
       <DialogFooter>
@@ -176,7 +172,7 @@ function TipForm({
           onClick={onClose}
           className="rounded-full px-5 py-2 text-sm text-cream/80 hover:text-cream"
         >
-          Avbryt
+          {t("common.cancel")}
         </button>
         <button
           type="button"
@@ -184,7 +180,7 @@ function TipForm({
           disabled={busy}
           className="rounded-full bg-primary text-primary-foreground px-5 py-2 text-sm font-medium disabled:opacity-60"
         >
-          {busy ? "Lagrer…" : tip ? "Lagre endringer" : "Opprett tips"}
+          {busy ? t("common.saving") : tip ? t("tips.saveChanges") : t("tips.create")}
         </button>
       </DialogFooter>
     </div>
@@ -192,6 +188,7 @@ function TipForm({
 }
 
 function TipCard({ tip, isAdmin }: { tip: Tip; isAdmin: boolean }) {
+  const { t } = useT();
   const qc = useQueryClient();
   const [editOpen, setEditOpen] = useState(false);
   const { mutate: del, isPending } = useMutation({
@@ -201,7 +198,7 @@ function TipCard({ tip, isAdmin }: { tip: Tip; isAdmin: boolean }) {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["filming_tips"] });
-      toast.success("Tipset er slettet.");
+      toast.success(t("tips.toast.deleted"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -254,14 +251,14 @@ function TipCard({ tip, isAdmin }: { tip: Tip; isAdmin: boolean }) {
                 <DialogTrigger asChild>
                   <button
                     className="h-7 w-7 grid place-items-center rounded-full glass hover:border-primary/40 text-cream/80 hover:text-primary transition-colors"
-                    aria-label="Rediger"
+                    aria-label={t("common.edit")}
                   >
                     <Pencil className="h-3 w-3" />
                   </button>
                 </DialogTrigger>
                 <DialogContent className="glass-strong border-border/60 bg-ink/95 text-cream max-w-lg">
                   <DialogHeader>
-                    <DialogTitle>Rediger tips</DialogTitle>
+                    <DialogTitle>{t("tips.edit")}</DialogTitle>
                   </DialogHeader>
                   <TipForm tip={tip} onClose={() => setEditOpen(false)} />
                 </DialogContent>
@@ -271,28 +268,28 @@ function TipCard({ tip, isAdmin }: { tip: Tip; isAdmin: boolean }) {
                 <AlertDialogTrigger asChild>
                   <button
                     className="h-7 w-7 grid place-items-center rounded-full glass hover:bg-red-500/20 text-red-400 hover:text-red-300 transition-colors"
-                    aria-label="Slett"
+                    aria-label={t("common.delete")}
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>
                 </AlertDialogTrigger>
                 <AlertDialogContent className="glass-strong border-border/60 bg-ink/95 text-cream">
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Slett tips</AlertDialogTitle>
+                    <AlertDialogTitle>{t("tips.delete")}</AlertDialogTitle>
                     <AlertDialogDescription className="text-cream/70">
-                      Er du sikker på at du vil slette <strong>{tip.title}</strong>?
+                      {t("tips.deleteConfirm", { title: tip.title })}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
                     <AlertDialogCancel className="bg-transparent border-cream/20 text-cream hover:bg-cream/10">
-                      Avbryt
+                      {t("common.cancel")}
                     </AlertDialogCancel>
                     <AlertDialogAction
                       onClick={() => del()}
                       disabled={isPending}
                       className="bg-red-500/80 text-white hover:bg-red-500 border-none"
                     >
-                      {isPending ? "Sletter…" : "Slett"}
+                      {isPending ? t("tips.deleting") : t("common.delete")}
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -306,6 +303,7 @@ function TipCard({ tip, isAdmin }: { tip: Tip; isAdmin: boolean }) {
 }
 
 function TipsPage() {
+  const { t } = useT();
   const { isAdmin } = useAuth();
   const { data: tips = [], isLoading } = useTips();
   const [createOpen, setCreateOpen] = useState(false);
@@ -313,21 +311,21 @@ function TipsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Craft"
-        title="Filming tips"
-        subtitle="Lessons from the road — light, route, atmosphere."
+        eyebrow={t("tips.eyebrow")}
+        title={t("tips.title")}
+        subtitle={t("tips.sub")}
         actions={
           isAdmin ? (
             <Dialog open={createOpen} onOpenChange={setCreateOpen}>
               <DialogTrigger asChild>
                 <button className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-4 py-2 text-xs uppercase tracking-[0.2em] font-medium hover:shadow-[0_0_20px_oklch(0.72_0.18_50/0.5)] transition-all">
                   <Plus className="h-3.5 w-3.5" />
-                  Nytt tips
+                  {t("tips.new")}
                 </button>
               </DialogTrigger>
               <DialogContent className="glass-strong border-border/60 bg-ink/95 text-cream max-w-lg">
                 <DialogHeader>
-                  <DialogTitle>Opprett filming tip</DialogTitle>
+                  <DialogTitle>{t("tips.create")}</DialogTitle>
                 </DialogHeader>
                 <TipForm onClose={() => setCreateOpen(false)} />
               </DialogContent>
@@ -337,21 +335,19 @@ function TipsPage() {
       />
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Laster tips…</p>
+        <p className="text-sm text-muted-foreground">{t("tips.loading")}</p>
       ) : tips.length === 0 ? (
         <div className="glass rounded-2xl p-12 text-center">
           <Lightbulb className="h-8 w-8 text-primary mx-auto mb-3" />
-          <p className="text-cream">Ingen tips ennå.</p>
+          <p className="text-cream">{t("tips.empty")}</p>
           <p className="text-sm text-muted-foreground mt-1">
-            {isAdmin
-              ? "Legg til ditt første filming-tips."
-              : "Kom tilbake snart for å se nye filmtips."}
+            {isAdmin ? t("tips.emptyAdmin") : t("tips.emptyVisitor")}
           </p>
         </div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 animate-fade-up">
-          {tips.map((t) => (
-            <TipCard key={t.id} tip={t} isAdmin={isAdmin} />
+          {tips.map((tip) => (
+            <TipCard key={tip.id} tip={tip} isAdmin={isAdmin} />
           ))}
         </div>
       )}
