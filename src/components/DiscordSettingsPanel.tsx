@@ -57,7 +57,7 @@ export function DiscordSettingsPanel() {
 
   if (!isAdmin) return null;
 
-  async function save(patch: Parameters<typeof updateFn>[0]["data"]) {
+  async function save(patch: UpdatePatch) {
     setSaving(true);
     try {
       await updateFn({ data: patch });
