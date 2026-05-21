@@ -62,8 +62,11 @@ function AddTour() {
   const { addNotification } = useNotifications();
   const [status, setStatus] = useState<"Planned" | "Completed">("Planned");
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
+  const [filmingTipId, setFilmingTipId] = useState<string | null>(null);
+  const [customFilmingTip, setCustomFilmingTip] = useState("");
   const [busy, setBusy] = useState(false);
   const notifyDiscord = useServerFn(notifyTourEvent);
+
 
   if (loading) {
     return <div className="text-cream/60 text-sm">{t("common.loading")}</div>;
