@@ -20,6 +20,7 @@ import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppCompletedRouteImport } from './routes/_app/completed'
 import { Route as AppCitiesRouteImport } from './routes/_app/cities'
 import { Route as AppAddRouteImport } from './routes/_app/add'
+import { Route as AppEditIdRouteImport } from './routes/_app/edit.$id'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -75,6 +76,11 @@ const AppAddRoute = AppAddRouteImport.update({
   path: '/add',
   getParentRoute: () => AppRoute,
 } as any)
+const AppEditIdRoute = AppEditIdRouteImport.update({
+  id: '/edit/$id',
+  path: '/edit/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/tips': typeof AppTipsRoute
   '/upcoming': typeof AppUpcomingRoute
   '/videos': typeof AppVideosRoute
+  '/edit/$id': typeof AppEditIdRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/upcoming': typeof AppUpcomingRoute
   '/videos': typeof AppVideosRoute
   '/': typeof AppIndexRoute
+  '/edit/$id': typeof AppEditIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/_app/upcoming': typeof AppUpcomingRoute
   '/_app/videos': typeof AppVideosRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/edit/$id': typeof AppEditIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/tips'
     | '/upcoming'
     | '/videos'
+    | '/edit/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/upcoming'
     | '/videos'
     | '/'
+    | '/edit/$id'
   id:
     | '__root__'
     | '/_app'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/_app/upcoming'
     | '/_app/videos'
     | '/_app/'
+    | '/_app/edit/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -238,6 +250,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAddRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/edit/$id': {
+      id: '/_app/edit/$id'
+      path: '/edit/$id'
+      fullPath: '/edit/$id'
+      preLoaderRoute: typeof AppEditIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -251,6 +270,7 @@ interface AppRouteChildren {
   AppUpcomingRoute: typeof AppUpcomingRoute
   AppVideosRoute: typeof AppVideosRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppEditIdRoute: typeof AppEditIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -263,6 +283,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppUpcomingRoute: AppUpcomingRoute,
   AppVideosRoute: AppVideosRoute,
   AppIndexRoute: AppIndexRoute,
+  AppEditIdRoute: AppEditIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
