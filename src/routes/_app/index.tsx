@@ -179,6 +179,62 @@ function Dashboard() {
           ))}
         </div>
       </section>
+
+      {yt && yt.videos.length > 0 && (
+        <section className="animate-fade-up" style={{ animationDelay: "400ms" }}>
+          <PageHeader
+            eyebrow={t("dash.latestVideos")}
+            title={yt.channelTitle || "BremondWalks"}
+            subtitle={t("dash.latestVideosSub")}
+            actions={
+              <Link
+                to="/videos"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-primary hover:gap-3 transition-all"
+              >
+                {t("dash.viewAll")} <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            }
+          />
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {yt.videos.slice(0, 6).map((v) => (
+              <a
+                key={v.id}
+                href={v.url}
+                target="_blank"
+                rel="noreferrer"
+                className="group glass rounded-2xl overflow-hidden hover:border-primary/40 transition-colors"
+              >
+                <div className="relative aspect-video overflow-hidden">
+                  <img
+                    src={v.thumbnail}
+                    alt={v.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-transparent to-transparent" />
+                  <div className="absolute top-3 left-3 h-8 w-8 rounded-full bg-primary/90 grid place-items-center text-primary-foreground">
+                    <Youtube className="h-4 w-4" />
+                  </div>
+                </div>
+                <div className="p-4">
+                  <div className="text-sm text-cream line-clamp-2 group-hover:text-primary transition-colors">
+                    {v.title}
+                  </div>
+                  <div className="mt-2 text-[11px] text-muted-foreground">
+                    {v.publishedAt
+                      ? new Date(v.publishedAt).toLocaleDateString("en-GB", {
+                          day: "2-digit",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : ""}
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
