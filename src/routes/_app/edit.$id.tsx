@@ -21,9 +21,11 @@ import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTours } from "@/hooks/useTours";
 import { ImageUpload } from "@/components/ImageUpload";
+import { FilmingTipPicker } from "@/components/FilmingTipPicker";
 import { useServerFn } from "@tanstack/react-start";
 import { completeTourDetails } from "@/lib/tours.functions";
 import { notifyTourEvent } from "@/lib/discord.functions";
+
 
 export const Route = createFileRoute("/_app/edit/$id")({
   head: () => ({
