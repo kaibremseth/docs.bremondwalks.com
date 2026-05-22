@@ -216,9 +216,13 @@ async function fetchFeed(): Promise<{
 export const fetchYouTubeVideos = createServerFn({ method: "GET" }).handler(
   async () => {
     try {
-      return await fetchFeed();
+      const result = await fetchFeed();
+      await cacheVideos(result.channelId, result.videos);
+      return result;
     } catch (err) {
-      console.error("[youtube] fetchYouTubeVideos error", err);
+      console.error("[youtube] fetchYouTubeVideos error, trying cache", err);
+      const cached = await readCachedVideos();
+      if (cached) return cached;
       throw err;
     }
   },
@@ -230,6 +234,7 @@ export const refreshYouTubeFeed = createServerFn({ method: "POST" }).handler(
   async () => {
     try {
       const result = await fetchFeed();
+      await cacheVideos(result.channelId, result.videos);
       console.log(
         `[youtube] manual refresh ok · ${result.videos.length} videos · latest=${result.videos[0]?.id ?? "none"}`,
       );
