@@ -43,7 +43,7 @@ const baseItems = [
 ];
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { isAdmin } = useAuth();
@@ -51,6 +51,15 @@ export function AppSidebar() {
   const { t } = useT();
   const nextWalk = data?.upcoming?.[0];
   const items = baseItems.filter((i) => !i.adminOnly || isAdmin);
+
+  const closeMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
+
+  // Close mobile sidebar when route changes (programmatic nav, back button, etc.)
+  useEffect(() => {
+    if (isMobile) setOpenMobile(false);
+  }, [path, isMobile, setOpenMobile]);
 
   return (
     <Sidebar collapsible="icon" className="border-r border-border/40">
