@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import {
   LayoutDashboard,
   CalendarClock,
@@ -42,7 +43,7 @@ const baseItems = [
 ];
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const path = useRouterState({ select: (r) => r.location.pathname });
   const { isAdmin } = useAuth();
@@ -51,10 +52,19 @@ export function AppSidebar() {
   const nextWalk = data?.upcoming?.[0];
   const items = baseItems.filter((i) => !i.adminOnly || isAdmin);
 
+  const closeMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
+
+  // Close mobile sidebar when route changes (programmatic nav, back button, etc.)
+  useEffect(() => {
+    if (isMobile) setOpenMobile(false);
+  }, [path, isMobile, setOpenMobile]);
+
   return (
     <Sidebar collapsible="icon" className="border-r border-border/40">
       <SidebarHeader className="px-4 pt-6 pb-4">
-        <Link to="/" className="flex items-center gap-3 group">
+        <Link to="/" className="flex items-center gap-3 group" onClick={closeMobile}>
           <div className="relative h-9 w-9 rounded-lg bg-primary/15 border border-primary/30 grid place-items-center group-hover:bg-primary/25 transition-colors">
             <Footprints className="h-4 w-4 text-primary" />
             <div className="absolute inset-0 rounded-lg bg-primary/20 blur-md -z-10" />
@@ -89,7 +99,7 @@ export function AppSidebar() {
                       isActive={active}
                       className="h-10 rounded-lg data-[active=true]:bg-primary/10 data-[active=true]:text-primary data-[active=true]:border data-[active=true]:border-primary/30 hover:bg-accent/40 transition-all"
                     >
-                      <Link to={item.url} className="flex items-center gap-3">
+                      <Link to={item.url} className="flex items-center gap-3" onClick={closeMobile}>
                         <item.icon className="h-4 w-4 shrink-0" />
                         {!collapsed && (
                           <span className="text-sm tracking-wide">
