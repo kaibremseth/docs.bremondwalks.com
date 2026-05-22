@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_settings: {
+        Row: {
+          brand_name: string
+          created_at: string
+          default_language: string
+          discord_enabled: boolean
+          id: string
+          tagline: string | null
+          theme: string
+          updated_at: string
+          youtube_channel_id: string | null
+        }
+        Insert: {
+          brand_name?: string
+          created_at?: string
+          default_language?: string
+          discord_enabled?: boolean
+          id?: string
+          tagline?: string | null
+          theme?: string
+          updated_at?: string
+          youtube_channel_id?: string | null
+        }
+        Update: {
+          brand_name?: string
+          created_at?: string
+          default_language?: string
+          discord_enabled?: boolean
+          id?: string
+          tagline?: string | null
+          theme?: string
+          updated_at?: string
+          youtube_channel_id?: string | null
+        }
+        Relationships: []
+      }
       atmosphere_tags: {
         Row: {
           created_at: string
@@ -199,6 +235,42 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      youtube_videos: {
+        Row: {
+          channel_id: string | null
+          created_at: string
+          id: string
+          published_at: string | null
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          url: string
+          video_id: string
+        }
+        Insert: {
+          channel_id?: string | null
+          created_at?: string
+          id?: string
+          published_at?: string | null
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          url: string
+          video_id: string
+        }
+        Update: {
+          channel_id?: string | null
+          created_at?: string
+          id?: string
+          published_at?: string | null
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          url?: string
+          video_id?: string
         }
         Relationships: []
       }
