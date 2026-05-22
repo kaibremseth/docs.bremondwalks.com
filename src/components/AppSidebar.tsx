@@ -99,7 +99,7 @@ export function AppSidebar() {
                       isActive={active}
                       className="h-10 rounded-lg data-[active=true]:bg-primary/10 data-[active=true]:text-primary data-[active=true]:border data-[active=true]:border-primary/30 hover:bg-accent/40 transition-all"
                     >
-                      <Link to={item.url} className="flex items-center gap-3">
+                      <Link to={item.url} className="flex items-center gap-3" onClick={closeMobile}>
                         <item.icon className="h-4 w-4 shrink-0" />
                         {!collapsed && (
                           <span className="text-sm tracking-wide">
