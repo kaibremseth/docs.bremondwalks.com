@@ -1,4 +1,54 @@
 import { createServerFn } from "@tanstack/react-start";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+async function cacheVideos(channelId: string, videos: YouTubeVideo[]) {
+  if (!videos.length) return;
+  try {
+    const rows = videos.map((v) => ({
+      video_id: v.id,
+      title: v.title,
+      url: v.url,
+      thumbnail_url: v.thumbnail,
+      published_at: v.publishedAt || null,
+      channel_id: channelId,
+    }));
+    const { error } = await supabaseAdmin
+      .from("youtube_videos")
+      .upsert(rows, { onConflict: "video_id" });
+    if (error) console.warn("[youtube] cache upsert failed", error.message);
+  } catch (err) {
+    console.warn("[youtube] cache upsert threw", err);
+  }
+}
+
+async function readCachedVideos(): Promise<{
+  channelId: string;
+  channelTitle: string;
+  videos: YouTubeVideo[];
+} | null> {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from("youtube_videos")
+      .select("*")
+      .order("published_at", { ascending: false })
+      .limit(50);
+    if (error || !data?.length) return null;
+    return {
+      channelId: data[0].channel_id ?? "",
+      channelTitle: "BremondWalks",
+      videos: data.map((r) => ({
+        id: r.video_id,
+        title: r.title,
+        url: r.url,
+        thumbnail: r.thumbnail_url ?? `https://i.ytimg.com/vi/${r.video_id}/hqdefault.jpg`,
+        publishedAt: r.published_at ?? "",
+        channelTitle: "BremondWalks",
+      })),
+    };
+  } catch {
+    return null;
+  }
+}
 
 export type YouTubeVideo = {
   id: string;
@@ -166,9 +216,13 @@ async function fetchFeed(): Promise<{
 export const fetchYouTubeVideos = createServerFn({ method: "GET" }).handler(
   async () => {
     try {
-      return await fetchFeed();
+      const result = await fetchFeed();
+      await cacheVideos(result.channelId, result.videos);
+      return result;
     } catch (err) {
-      console.error("[youtube] fetchYouTubeVideos error", err);
+      console.error("[youtube] fetchYouTubeVideos error, trying cache", err);
+      const cached = await readCachedVideos();
+      if (cached) return cached;
       throw err;
     }
   },
@@ -180,6 +234,7 @@ export const refreshYouTubeFeed = createServerFn({ method: "POST" }).handler(
   async () => {
     try {
       const result = await fetchFeed();
+      await cacheVideos(result.channelId, result.videos);
       console.log(
         `[youtube] manual refresh ok · ${result.videos.length} videos · latest=${result.videos[0]?.id ?? "none"}`,
       );
