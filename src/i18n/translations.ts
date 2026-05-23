@@ -35,6 +35,7 @@ const en: Dict = {
   "dash.latestVideosSub": "Fresh uploads pulled live from the channel feed.",
   "nav.statistics": "Statistics",
   "nav.settings": "Settings",
+  "nav.thumbnailGenerator": "Thumbnail Generator",
   "nav.studio": "Studio",
   "nav.nextWalk": "Next walk",
 
@@ -311,6 +312,7 @@ const no: Dict = {
   "dash.latestVideosSub": "Ferske opplastninger hentet direkte fra kanalen.",
   "nav.statistics": "Statistikk",
   "nav.settings": "Innstillinger",
+  "nav.thumbnailGenerator": "Miniatyrgenerator",
   "nav.studio": "Studio",
   "nav.nextWalk": "Neste tur",
 

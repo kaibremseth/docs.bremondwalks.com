@@ -143,6 +143,42 @@ export type Database = {
         }
         Relationships: []
       }
+      generated_thumbnails: {
+        Row: {
+          atmosphere_labels: string[]
+          background_url: string | null
+          city: string
+          created_at: string
+          id: string
+          image_url: string
+          subtitle: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          atmosphere_labels?: string[]
+          background_url?: string | null
+          city?: string
+          created_at?: string
+          id?: string
+          image_url: string
+          subtitle?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          atmosphere_labels?: string[]
+          background_url?: string | null
+          city?: string
+          created_at?: string
+          id?: string
+          image_url?: string
+          subtitle?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       tours: {
         Row: {
           atmosphere_tags: string[] | null
