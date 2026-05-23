@@ -10,6 +10,7 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/i18n/LanguageProvider";
+import { useAtmosphereTags } from "@/hooks/useAtmosphereTags";
 
 export const Route = createFileRoute("/_app/thumbnail-generator")({
   head: () => ({
@@ -44,14 +45,33 @@ function ThumbnailGeneratorPage() {
   const [bg, setBg] = useState<string | null>(null);
   const [city, setCity] = useState("PARIS");
   const [title, setTitle] = useState("Sunset Walk Along the Seine");
-  const [subtitle, setSubtitle] = useState("Golden hour · 4K cinematic walking tour");
-  const [labelsInput, setLabelsInput] = useState("Golden Hour, River Walk, Old Town");
+  const [labels, setLabels] = useState<string[]>(["Golden Hour", "River Walk", "Old Town"]);
+  const [customLabel, setCustomLabel] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const labels = useMemo(
-    () => labelsInput.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 6),
-    [labelsInput],
-  );
+  const { data: atmosphereTags } = useAtmosphereTags();
+
+  // Subtitle is derived from selected atmosphere labels to keep the canvas design intact.
+  const subtitle = useMemo(() => labels.join(" · "), [labels]);
+
+  const visibleLabels = useMemo(() => labels.slice(0, 6), [labels]);
+
+  function toggleLabel(label: string) {
+    setLabels((prev) =>
+      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label],
+    );
+  }
+
+  function addCustomLabel() {
+    const clean = customLabel.trim();
+    if (!clean) return;
+    if (!labels.includes(clean)) setLabels((prev) => [...prev, clean]);
+    setCustomLabel("");
+  }
+
+  function removeLabel(label: string) {
+    setLabels((prev) => prev.filter((l) => l !== label));
+  }
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bgImgRef = useRef<HTMLImageElement | null>(null);
@@ -81,7 +101,7 @@ function ThumbnailGeneratorPage() {
   useEffect(() => {
     draw();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [city, title, subtitle, labelsInput]);
+  }, [city, title, subtitle, labels]);
 
   function draw() {
     const c = canvasRef.current;
@@ -253,16 +273,15 @@ function ThumbnailGeneratorPage() {
     ctx.fill();
 
     // Atmosphere chips along middle of bar (above)
-    if (labels.length) {
+    if (visibleLabels.length) {
       ctx.font = "500 13px 'Inter', sans-serif";
       let x = W / 2;
       const chipY = barY - 50;
-      // measure total width
       const gap = 10;
-      const widths = labels.map((l) => ctx.measureText(l.toUpperCase()).width + 24);
-      const total = widths.reduce((a, b) => a + b, 0) + gap * (labels.length - 1);
+      const widths = visibleLabels.map((l) => ctx.measureText(l.toUpperCase()).width + 24);
+      const total = widths.reduce((a, b) => a + b, 0) + gap * (visibleLabels.length - 1);
       x = (W - total) / 2;
-      labels.forEach((l, i) => {
+      visibleLabels.forEach((l, i) => {
         const w = widths[i];
         ctx.fillStyle = "rgba(232, 120, 50, 0.18)";
         roundRect(ctx, x, chipY, w, 28, 14);
@@ -398,8 +417,7 @@ function ThumbnailGeneratorPage() {
   function loadFromLibrary(item: Thumb) {
     setCity(item.city);
     setTitle(item.title);
-    setSubtitle(item.subtitle);
-    setLabelsInput(item.atmosphere_labels.join(", "));
+    setLabels(item.atmosphere_labels ?? []);
     setBg(item.background_url ?? null);
   }
 
@@ -488,24 +506,69 @@ function ThumbnailGeneratorPage() {
             <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} />
           </div>
           <div className="space-y-2">
-            <Label className="text-xs">Subtitle</Label>
-            <Input value={subtitle} onChange={(e) => setSubtitle(e.target.value)} maxLength={80} />
-          </div>
-          <div className="space-y-2">
-            <Label className="text-xs">Atmosphere labels (comma separated)</Label>
-            <Input
-              value={labelsInput}
-              onChange={(e) => setLabelsInput(e.target.value)}
-              placeholder="Rain Walk, Night Walk, Café Atmosphere"
-            />
-            {labels.length > 0 && (
+            <Label className="text-xs">Atmosphere labels</Label>
+            <p className="text-[10px] text-muted-foreground/80">
+              Pick from your existing atmosphere tags, or add a custom label. Selected labels appear as chips on the thumbnail.
+            </p>
+            {atmosphereTags && atmosphereTags.length > 0 && (
               <div className="flex flex-wrap gap-1.5 pt-1">
+                {atmosphereTags.map((tag) => {
+                  const active = labels.includes(tag.label);
+                  return (
+                    <button
+                      type="button"
+                      key={tag.id}
+                      onClick={() => toggleLabel(tag.label)}
+                      className={
+                        "text-[10px] uppercase tracking-wider px-2 py-1 rounded-full border transition-colors " +
+                        (active
+                          ? "bg-primary/25 border-primary/60 text-cream"
+                          : "bg-transparent border-border/50 text-muted-foreground hover:border-primary/40 hover:text-cream")
+                      }
+                    >
+                      {tag.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+            <div className="flex gap-2 pt-1">
+              <Input
+                value={customLabel}
+                onChange={(e) => setCustomLabel(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addCustomLabel();
+                  }
+                }}
+                placeholder="Add custom label"
+                maxLength={40}
+              />
+              <button
+                type="button"
+                onClick={addCustomLabel}
+                className="rounded-md glass px-3 text-xs hover:border-primary/40"
+              >
+                Add
+              </button>
+            </div>
+            {labels.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-2">
                 {labels.map((l) => (
                   <span
                     key={l}
-                    className="text-[10px] uppercase tracking-wider px-2 py-1 rounded-full bg-primary/15 border border-primary/30 text-cream"
+                    className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider pl-2 pr-1 py-1 rounded-full bg-primary/15 border border-primary/30 text-cream"
                   >
                     {l}
+                    <button
+                      type="button"
+                      onClick={() => removeLabel(l)}
+                      className="h-4 w-4 grid place-items-center rounded-full hover:bg-primary/30"
+                      aria-label={`Remove ${l}`}
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
                   </span>
                 ))}
               </div>
