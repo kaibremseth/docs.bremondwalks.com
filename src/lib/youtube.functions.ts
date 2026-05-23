@@ -1,5 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+async function ensureAdmin(userId: string) {
+  const { data } = await supabaseAdmin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  if (!data) throw new Response("Unauthorized", { status: 403 });
+}
 
 async function cacheVideos(channelId: string, videos: YouTubeVideo[]) {
   if (!videos.length) return;
