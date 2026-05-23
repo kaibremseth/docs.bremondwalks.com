@@ -10,6 +10,7 @@ import { ImageUpload } from "@/components/ImageUpload";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/i18n/LanguageProvider";
+import { useAtmosphereTags } from "@/hooks/useAtmosphereTags";
 
 export const Route = createFileRoute("/_app/thumbnail-generator")({
   head: () => ({
@@ -44,14 +45,33 @@ function ThumbnailGeneratorPage() {
   const [bg, setBg] = useState<string | null>(null);
   const [city, setCity] = useState("PARIS");
   const [title, setTitle] = useState("Sunset Walk Along the Seine");
-  const [subtitle, setSubtitle] = useState("Golden hour · 4K cinematic walking tour");
-  const [labelsInput, setLabelsInput] = useState("Golden Hour, River Walk, Old Town");
+  const [labels, setLabels] = useState<string[]>(["Golden Hour", "River Walk", "Old Town"]);
+  const [customLabel, setCustomLabel] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const labels = useMemo(
-    () => labelsInput.split(",").map((s) => s.trim()).filter(Boolean).slice(0, 6),
-    [labelsInput],
-  );
+  const { data: atmosphereTags } = useAtmosphereTags();
+
+  // Subtitle is derived from selected atmosphere labels to keep the canvas design intact.
+  const subtitle = useMemo(() => labels.join(" · "), [labels]);
+
+  const visibleLabels = useMemo(() => labels.slice(0, 6), [labels]);
+
+  function toggleLabel(label: string) {
+    setLabels((prev) =>
+      prev.includes(label) ? prev.filter((l) => l !== label) : [...prev, label],
+    );
+  }
+
+  function addCustomLabel() {
+    const clean = customLabel.trim();
+    if (!clean) return;
+    if (!labels.includes(clean)) setLabels((prev) => [...prev, clean]);
+    setCustomLabel("");
+  }
+
+  function removeLabel(label: string) {
+    setLabels((prev) => prev.filter((l) => l !== label));
+  }
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bgImgRef = useRef<HTMLImageElement | null>(null);
