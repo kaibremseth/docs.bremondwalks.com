@@ -109,194 +109,271 @@ function ThumbnailGeneratorPage() {
     const ctx = c.getContext("2d");
     if (!ctx) return;
 
-    // Background
+    const NAVY_DEEP = "#06101f";
+    const ORANGE = "#e87832";
+    const ORANGE_SOFT = "rgba(232, 120, 50, 0.55)";
+    const CREAM = "#f5ead5";
+
+    // --- Background ---
     ctx.clearRect(0, 0, W, H);
     if (bgImgRef.current) {
       const img = bgImgRef.current;
       const ar = img.width / img.height;
       const tar = W / H;
-      let dw = W;
-      let dh = H;
-      let dx = 0;
-      let dy = 0;
-      if (ar > tar) {
-        dh = H;
-        dw = H * ar;
-        dx = (W - dw) / 2;
-      } else {
-        dw = W;
-        dh = W / ar;
-        dy = (H - dh) / 2;
-      }
+      let dw = W, dh = H, dx = 0, dy = 0;
+      if (ar > tar) { dh = H; dw = H * ar; dx = (W - dw) / 2; }
+      else { dw = W; dh = W / ar; dy = (H - dh) / 2; }
       ctx.drawImage(img, dx, dy, dw, dh);
     } else {
       const grad = ctx.createLinearGradient(0, 0, W, H);
-      grad.addColorStop(0, "#0a1428");
-      grad.addColorStop(1, "#1a2942");
+      grad.addColorStop(0, NAVY_DEEP);
+      grad.addColorStop(1, "#152442");
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
     }
 
-    // Dark navy gradient overlay
-    const overlay = ctx.createLinearGradient(0, 0, 0, H);
-    overlay.addColorStop(0, "rgba(8, 15, 32, 0.85)");
-    overlay.addColorStop(0.45, "rgba(8, 15, 32, 0.35)");
-    overlay.addColorStop(1, "rgba(8, 15, 32, 0.92)");
-    ctx.fillStyle = overlay;
+    // Left-side cinematic navy gradient (fades into bg on right)
+    const leftGrad = ctx.createLinearGradient(0, 0, W, 0);
+    leftGrad.addColorStop(0, "rgba(6, 16, 31, 0.97)");
+    leftGrad.addColorStop(0.5, "rgba(6, 16, 31, 0.9)");
+    leftGrad.addColorStop(0.75, "rgba(6, 16, 31, 0.45)");
+    leftGrad.addColorStop(1, "rgba(6, 16, 31, 0.08)");
+    ctx.fillStyle = leftGrad;
     ctx.fillRect(0, 0, W, H);
 
-    // Warm orange side glow
-    const glow = ctx.createRadialGradient(W * 0.85, H * 0.5, 50, W * 0.85, H * 0.5, 600);
-    glow.addColorStop(0, "rgba(232, 120, 50, 0.35)");
+    // Subtle vertical vignette
+    const vGrad = ctx.createLinearGradient(0, 0, 0, H);
+    vGrad.addColorStop(0, "rgba(6, 16, 31, 0.35)");
+    vGrad.addColorStop(0.5, "rgba(6, 16, 31, 0)");
+    vGrad.addColorStop(1, "rgba(6, 16, 31, 0.55)");
+    ctx.fillStyle = vGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // Warm orange glow on right
+    const glow = ctx.createRadialGradient(W * 0.78, H * 0.6, 60, W * 0.78, H * 0.6, 520);
+    glow.addColorStop(0, "rgba(232, 120, 50, 0.22)");
     glow.addColorStop(1, "rgba(232, 120, 50, 0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    // Top-left logo
+    // ===== TOP LEFT: Circular B logo + wordmark =====
     ctx.save();
-    ctx.translate(48, 48);
-    // Footprint mark
-    ctx.fillStyle = "rgba(232, 120, 50, 0.18)";
-    roundRect(ctx, 0, 0, 44, 44, 8);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(232, 120, 50, 0.6)";
-    ctx.lineWidth = 1.5;
-    roundRect(ctx, 0, 0, 44, 44, 8);
+    const logoX = 56;
+    const logoY = 56;
+    const R = 32;
+    ctx.beginPath();
+    ctx.arc(logoX + R, logoY + R, R, 0, Math.PI * 2);
+    ctx.strokeStyle = ORANGE;
+    ctx.lineWidth = 3;
     ctx.stroke();
-    ctx.fillStyle = "#e87832";
     ctx.beginPath();
-    ctx.ellipse(22, 18, 6, 8, 0, 0, Math.PI * 2);
+    ctx.arc(logoX + R, logoY + R, R - 2, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(10, 20, 40, 0.55)";
     ctx.fill();
-    ctx.beginPath();
-    ctx.ellipse(15, 30, 3.5, 5, 0, 0, Math.PI * 2);
-    ctx.ellipse(29, 30, 3.5, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#f5ead5";
-    ctx.font = "700 22px 'Inter', sans-serif";
-    ctx.textBaseline = "top";
-    ctx.fillText("BREMOND", 58, 4);
-    ctx.fillStyle = "#e87832";
-    const bw = ctx.measureText("BREMOND").width;
-    ctx.fillText("WALKS", 58 + bw, 4);
-    ctx.fillStyle = "rgba(245, 234, 213, 0.55)";
-    ctx.font = "500 11px 'Inter', sans-serif";
-    ctx.fillText("4K TOURS · EUROPE", 58, 30);
-    ctx.restore();
-
-    // Top-right 4K Ultra HD badge
-    ctx.save();
-    const badgeText = "4K ULTRA HD";
-    ctx.font = "700 14px 'Inter', sans-serif";
-    const bpadX = 16;
-    const bw2 = ctx.measureText(badgeText).width + bpadX * 2;
-    const bh2 = 32;
-    const bx = W - 48 - bw2;
-    const by = 48;
-    ctx.fillStyle = "rgba(232, 120, 50, 0.95)";
-    roundRect(ctx, bx, by, bw2, bh2, 6);
-    ctx.fill();
-    ctx.fillStyle = "#0a1428";
+    ctx.fillStyle = ORANGE;
+    ctx.font = '700 40px "Playfair Display", Georgia, serif';
     ctx.textBaseline = "middle";
-    ctx.fillText(badgeText, bx + bpadX, by + bh2 / 2 + 1);
+    ctx.textAlign = "center";
+    ctx.fillText("B", logoX + R, logoY + R + 3);
+    ctx.textAlign = "left";
+
+    const wmX = logoX + R * 2 + 18;
+    ctx.font = "700 30px 'Inter', sans-serif";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = CREAM;
+    ctx.fillText("BREMOND", wmX, logoY + 32);
+    const bwm = ctx.measureText("BREMOND").width;
+    ctx.fillStyle = ORANGE;
+    ctx.fillText("WALKS", wmX + bwm, logoY + 32);
+
+    ctx.font = "600 13px 'Inter', sans-serif";
+    ctx.fillStyle = "rgba(245, 234, 213, 0.82)";
+    ctx.fillText("REAL PLACES.  REAL ATMOSPHERE.", wmX, logoY + 56);
     ctx.restore();
 
-    // City text — large cinematic serif
+    // ===== TOP RIGHT: 4K ULTRA HD badge (stacked) =====
     ctx.save();
-    ctx.fillStyle = "#f5ead5";
-    ctx.font = '700 140px "Playfair Display", "Times New Roman", serif';
-    ctx.textBaseline = "alphabetic";
-    ctx.shadowColor = "rgba(0,0,0,0.6)";
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetY = 4;
-    const cityText = city.toUpperCase();
-    // Fit
-    let fontSize = 140;
-    while (ctx.measureText(cityText).width > W - 120 && fontSize > 60) {
+    const badgeW = 100;
+    const badgeH = 84;
+    const bx = W - 56 - badgeW;
+    const by = 48;
+    ctx.fillStyle = ORANGE;
+    roundRect(ctx, bx, by, badgeW, badgeH, 8);
+    ctx.fill();
+    ctx.fillStyle = NAVY_DEEP;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "800 40px 'Inter', sans-serif";
+    ctx.fillText("4K", bx + badgeW / 2, by + 30);
+    ctx.font = "700 13px 'Inter', sans-serif";
+    ctx.fillText("ULTRA HD", bx + badgeW / 2, by + 62);
+    ctx.textAlign = "left";
+    ctx.restore();
+
+    // Helper: dashed orange frame
+    const dashedBox = (x: number, y: number, w: number, h: number) => {
+      ctx.save();
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = ORANGE_SOFT;
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, x, y, w, h, 6);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // ===== City name (huge serif) =====
+    const blockX = 50;
+    const cityBoxY = 200;
+    const cityBoxW = 770;
+    const cityBoxH = 190;
+    dashedBox(blockX, cityBoxY, cityBoxW, cityBoxH);
+
+    ctx.save();
+    ctx.fillStyle = CREAM;
+    ctx.textBaseline = "middle";
+    let fontSize = 128;
+    const cityText = (city || "YOUR CITY").toUpperCase();
+    ctx.font = `700 ${fontSize}px "Playfair Display", "Times New Roman", serif`;
+    while (ctx.measureText(cityText).width > cityBoxW - 60 && fontSize > 50) {
       fontSize -= 4;
       ctx.font = `700 ${fontSize}px "Playfair Display", "Times New Roman", serif`;
     }
-    ctx.fillText(cityText, 60, H / 2 - 10);
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 3;
+    ctx.fillText(cityText, blockX + 28, cityBoxY + cityBoxH / 2);
     ctx.restore();
 
-    // Orange title
+    // ===== Video title =====
+    const titleBoxY = cityBoxY + cityBoxH + 22;
+    const titleBoxH = 90;
+    dashedBox(blockX, titleBoxY, cityBoxW, titleBoxH);
+
     ctx.save();
-    ctx.fillStyle = "#e87832";
-    ctx.font = "700 38px 'Inter', sans-serif";
-    ctx.textBaseline = "top";
-    ctx.shadowColor = "rgba(0,0,0,0.5)";
-    ctx.shadowBlur = 8;
-    wrapText(ctx, title, 60, H / 2 + 20, W - 120, 44);
-    ctx.restore();
-
-    // Subtitle
-    ctx.save();
-    ctx.fillStyle = "rgba(245, 234, 213, 0.78)";
-    ctx.font = "400 22px 'Inter', sans-serif";
-    ctx.textBaseline = "top";
-    ctx.fillText(subtitle, 60, H / 2 + 120);
-    ctx.restore();
-
-    // Bottom bar
-    ctx.save();
-    const barH = 72;
-    const barY = H - barH;
-    const barGrad = ctx.createLinearGradient(0, barY, 0, H);
-    barGrad.addColorStop(0, "rgba(8, 15, 32, 0)");
-    barGrad.addColorStop(0.4, "rgba(8, 15, 32, 0.85)");
-    barGrad.addColorStop(1, "rgba(8, 15, 32, 0.98)");
-    ctx.fillStyle = barGrad;
-    ctx.fillRect(0, barY - 30, W, barH + 30);
-
-    // Top accent line
-    ctx.fillStyle = "rgba(232, 120, 50, 0.8)";
-    ctx.fillRect(60, barY + 8, 80, 2);
-
-    ctx.fillStyle = "#f5ead5";
-    ctx.font = "600 18px 'Inter', sans-serif";
+    ctx.fillStyle = ORANGE;
     ctx.textBaseline = "middle";
-    ctx.fillText("CITY AMBIENCE", 60, barY + barH / 2 + 6);
-    const labelLeft = "CITY AMBIENCE";
-    const llw = ctx.measureText(labelLeft).width;
-    ctx.fillStyle = "rgba(232, 120, 50, 0.9)";
-    ctx.beginPath();
-    ctx.arc(60 + llw + 18, barY + barH / 2 + 6, 3, 0, Math.PI * 2);
-    ctx.fill();
-
-    const rightText = "REAL SOUNDS";
-    ctx.fillStyle = "#f5ead5";
-    const rw = ctx.measureText(rightText).width;
-    ctx.fillText(rightText, W - 60 - rw, barY + barH / 2 + 6);
-    ctx.fillStyle = "rgba(232, 120, 50, 0.9)";
-    ctx.beginPath();
-    ctx.arc(W - 60 - rw - 14, barY + barH / 2 + 6, 3, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Atmosphere chips along middle of bar (above)
-    if (visibleLabels.length) {
-      ctx.font = "500 13px 'Inter', sans-serif";
-      let x = W / 2;
-      const chipY = barY - 50;
-      const gap = 10;
-      const widths = visibleLabels.map((l) => ctx.measureText(l.toUpperCase()).width + 24);
-      const total = widths.reduce((a, b) => a + b, 0) + gap * (visibleLabels.length - 1);
-      x = (W - total) / 2;
-      visibleLabels.forEach((l, i) => {
-        const w = widths[i];
-        ctx.fillStyle = "rgba(232, 120, 50, 0.18)";
-        roundRect(ctx, x, chipY, w, 28, 14);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(232, 120, 50, 0.55)";
-        ctx.lineWidth = 1;
-        roundRect(ctx, x, chipY, w, 28, 14);
-        ctx.stroke();
-        ctx.fillStyle = "#f5ead5";
-        ctx.textBaseline = "middle";
-        ctx.fillText(l.toUpperCase(), x + 12, chipY + 15);
-        x += w + gap;
-      });
+    let tSize = 52;
+    const titleText = (title || "YOUR VIDEO TITLE").toUpperCase();
+    ctx.font = `700 ${tSize}px "Playfair Display", "Times New Roman", serif`;
+    while (ctx.measureText(titleText).width > cityBoxW - 60 && tSize > 26) {
+      tSize -= 2;
+      ctx.font = `700 ${tSize}px "Playfair Display", "Times New Roman", serif`;
     }
+    ctx.shadowColor = "rgba(0,0,0,0.5)";
+    ctx.shadowBlur = 10;
+    ctx.fillText(titleText, blockX + 28, titleBoxY + titleBoxH / 2);
     ctx.restore();
+
+    // ===== Decorative star divider =====
+    const starCx = blockX + cityBoxW / 2;
+    const starCy = titleBoxY + titleBoxH + 24;
+    ctx.save();
+    ctx.fillStyle = ORANGE;
+    drawStar(ctx, starCx, starCy, 4, 10, 4);
+    ctx.fill();
+    ctx.strokeStyle = ORANGE_SOFT;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(starCx - 70, starCy);
+    ctx.lineTo(starCx - 18, starCy);
+    ctx.moveTo(starCx + 18, starCy);
+    ctx.lineTo(starCx + 70, starCy);
+    ctx.stroke();
+    ctx.restore();
+
+    // ===== Atmosphere labels box =====
+    const atmBoxY = starCy + 22;
+    const atmBoxW = 600;
+    const atmBoxH = 76;
+    const atmBoxX = blockX + (cityBoxW - atmBoxW) / 2;
+    dashedBox(atmBoxX, atmBoxY, atmBoxW, atmBoxH);
+
+    ctx.save();
+    ctx.fillStyle = CREAM;
+    ctx.font = "500 22px 'Inter', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const atmText =
+      visibleLabels.length > 0
+        ? visibleLabels.join("  |  ")
+        : "Add atmosphere tags here";
+    ctx.fillText(atmText, atmBoxX + atmBoxW / 2, atmBoxY + atmBoxH / 2);
+    ctx.textAlign = "left";
+    ctx.restore();
+
+    // ===== BOTTOM BAR =====
+    ctx.save();
+    const barH = 64;
+    const barY = H - barH;
+    ctx.fillStyle = ORANGE;
+    ctx.fillRect(0, barY - 2, W, 2);
+    ctx.fillStyle = "rgba(6, 16, 31, 0.96)";
+    ctx.fillRect(0, barY, W, barH);
+
+    const leftX = 60;
+    const midY = barY + barH / 2;
+    // Headphones glyph
+    ctx.strokeStyle = ORANGE;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(leftX + 14, midY - 2, 14, Math.PI, 2 * Math.PI);
+    ctx.stroke();
+    ctx.fillStyle = ORANGE;
+    roundRect(ctx, leftX, midY - 4, 8, 16, 3);
+    ctx.fill();
+    roundRect(ctx, leftX + 20, midY - 4, 8, 16, 3);
+    ctx.fill();
+
+    ctx.fillStyle = CREAM;
+    ctx.font = "700 19px 'Inter', sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillText("CITY AMBIENCE", leftX + 48, midY);
+
+    const dividerX = leftX + 48 + ctx.measureText("CITY AMBIENCE").width + 40;
+    ctx.strokeStyle = "rgba(245, 234, 213, 0.25)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(dividerX, barY + 14);
+    ctx.lineTo(dividerX, barY + barH - 14);
+    ctx.stroke();
+
+    // Waveform + REAL SOUNDS
+    const wX = dividerX + 28;
+    ctx.fillStyle = ORANGE;
+    const bars = [8, 16, 22, 14, 22, 10, 18];
+    bars.forEach((bh, i) => {
+      ctx.fillRect(wX + i * 6, midY - bh / 2, 4, bh);
+    });
+    ctx.fillStyle = CREAM;
+    ctx.font = "700 19px 'Inter', sans-serif";
+    ctx.fillText("REAL SOUNDS", wX + bars.length * 6 + 14, midY);
+    ctx.restore();
+  }
+
+  function drawStar(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    spikes: number,
+    outerR: number,
+    innerR: number,
+  ) {
+    let rot = (Math.PI / 2) * 3;
+    const step = Math.PI / spikes;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      let x = cx + Math.cos(rot) * outerR;
+      let y = cy + Math.sin(rot) * outerR;
+      ctx.lineTo(x, y);
+      rot += step;
+      x = cx + Math.cos(rot) * innerR;
+      y = cy + Math.sin(rot) * innerR;
+      ctx.lineTo(x, y);
+      rot += step;
+    }
+    ctx.lineTo(cx, cy - outerR);
+    ctx.closePath();
   }
 
   function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
