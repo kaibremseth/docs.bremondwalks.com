@@ -1,5 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+async function ensureAdmin(userId: string) {
+  const { data } = await supabaseAdmin
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  if (!data) throw new Response("Unauthorized", { status: 403 });
+}
 
 async function cacheVideos(channelId: string, videos: YouTubeVideo[]) {
   if (!videos.length) return;
@@ -230,8 +241,10 @@ export const fetchYouTubeVideos = createServerFn({ method: "GET" }).handler(
 
 // Admin-triggered manual refresh: bypasses caches, returns the latest entry
 // so the client can immediately ping Discord via notifyNewYouTubeUpload.
-export const refreshYouTubeFeed = createServerFn({ method: "POST" }).handler(
-  async () => {
+export const refreshYouTubeFeed = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await ensureAdmin(context.userId);
     try {
       const result = await fetchFeed();
       await cacheVideos(result.channelId, result.videos);
@@ -243,5 +256,4 @@ export const refreshYouTubeFeed = createServerFn({ method: "POST" }).handler(
       console.error("[youtube] manual refresh failed", err);
       throw err;
     }
-  },
-);
+  });
