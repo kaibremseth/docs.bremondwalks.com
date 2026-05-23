@@ -11,6 +11,7 @@ import {
   Footprints,
   Lightbulb,
   Youtube,
+  ImageIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -38,6 +39,7 @@ const baseItems = [
   { key: "nav.cities", url: "/cities", icon: MapPin, adminOnly: false },
   { key: "nav.videos", url: "/videos", icon: Youtube, adminOnly: false },
   { key: "nav.tips", url: "/tips", icon: Lightbulb, adminOnly: false },
+  { key: "nav.thumbnailGenerator", url: "/thumbnail-generator", icon: ImageIcon, adminOnly: true },
   { key: "nav.statistics", url: "/statistics", icon: BarChart3, adminOnly: false },
   { key: "nav.settings", url: "/settings", icon: Settings, adminOnly: true },
 ];
