@@ -15,6 +15,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppVideosRouteImport } from './routes/_app/videos'
 import { Route as AppUpcomingRouteImport } from './routes/_app/upcoming'
 import { Route as AppTipsRouteImport } from './routes/_app/tips'
+import { Route as AppThumbnailGeneratorRouteImport } from './routes/_app/thumbnail-generator'
 import { Route as AppStatisticsRouteImport } from './routes/_app/statistics'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppCompletedRouteImport } from './routes/_app/completed'
@@ -50,6 +51,11 @@ const AppUpcomingRoute = AppUpcomingRouteImport.update({
 const AppTipsRoute = AppTipsRouteImport.update({
   id: '/tips',
   path: '/tips',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppThumbnailGeneratorRoute = AppThumbnailGeneratorRouteImport.update({
+  id: '/thumbnail-generator',
+  path: '/thumbnail-generator',
   getParentRoute: () => AppRoute,
 } as any)
 const AppStatisticsRoute = AppStatisticsRouteImport.update({
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/completed': typeof AppCompletedRoute
   '/settings': typeof AppSettingsRoute
   '/statistics': typeof AppStatisticsRoute
+  '/thumbnail-generator': typeof AppThumbnailGeneratorRoute
   '/tips': typeof AppTipsRoute
   '/upcoming': typeof AppUpcomingRoute
   '/videos': typeof AppVideosRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/completed': typeof AppCompletedRoute
   '/settings': typeof AppSettingsRoute
   '/statistics': typeof AppStatisticsRoute
+  '/thumbnail-generator': typeof AppThumbnailGeneratorRoute
   '/tips': typeof AppTipsRoute
   '/upcoming': typeof AppUpcomingRoute
   '/videos': typeof AppVideosRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/_app/completed': typeof AppCompletedRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/statistics': typeof AppStatisticsRoute
+  '/_app/thumbnail-generator': typeof AppThumbnailGeneratorRoute
   '/_app/tips': typeof AppTipsRoute
   '/_app/upcoming': typeof AppUpcomingRoute
   '/_app/videos': typeof AppVideosRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/completed'
     | '/settings'
     | '/statistics'
+    | '/thumbnail-generator'
     | '/tips'
     | '/upcoming'
     | '/videos'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/completed'
     | '/settings'
     | '/statistics'
+    | '/thumbnail-generator'
     | '/tips'
     | '/upcoming'
     | '/videos'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/_app/completed'
     | '/_app/settings'
     | '/_app/statistics'
+    | '/_app/thumbnail-generator'
     | '/_app/tips'
     | '/_app/upcoming'
     | '/_app/videos'
@@ -225,6 +237,13 @@ declare module '@tanstack/react-router' {
       path: '/tips'
       fullPath: '/tips'
       preLoaderRoute: typeof AppTipsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/thumbnail-generator': {
+      id: '/_app/thumbnail-generator'
+      path: '/thumbnail-generator'
+      fullPath: '/thumbnail-generator'
+      preLoaderRoute: typeof AppThumbnailGeneratorRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/statistics': {
@@ -286,6 +305,7 @@ interface AppRouteChildren {
   AppCompletedRoute: typeof AppCompletedRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppStatisticsRoute: typeof AppStatisticsRoute
+  AppThumbnailGeneratorRoute: typeof AppThumbnailGeneratorRoute
   AppTipsRoute: typeof AppTipsRoute
   AppUpcomingRoute: typeof AppUpcomingRoute
   AppVideosRoute: typeof AppVideosRoute
@@ -300,6 +320,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCompletedRoute: AppCompletedRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppStatisticsRoute: AppStatisticsRoute,
+  AppThumbnailGeneratorRoute: AppThumbnailGeneratorRoute,
   AppTipsRoute: AppTipsRoute,
   AppUpcomingRoute: AppUpcomingRoute,
   AppVideosRoute: AppVideosRoute,
