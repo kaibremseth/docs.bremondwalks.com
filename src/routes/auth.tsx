@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Footprints, ArrowLeft } from "lucide-react";
+import { Footprints, ArrowLeft, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/auth")({
@@ -17,7 +17,6 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const navigate = useNavigate();
   const { session } = useAuth();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,19 +29,9 @@ function AuthPage() {
     e.preventDefault();
     setBusy(true);
     try {
-      if (mode === "signup") {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/` },
-        });
-        if (error) throw error;
-        toast.success("Konto opprettet — du er nå logget inn.");
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-        toast.success("Velkommen tilbake.");
-      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      toast.success("Velkommen tilbake.");
       navigate({ to: "/" });
     } catch (err) {
       toast.error((err as Error).message);
@@ -77,13 +66,9 @@ function AuthPage() {
             </div>
           </div>
 
-          <h1 className="font-display text-3xl text-cream mb-1">
-            {mode === "signin" ? "Logg inn" : "Opprett konto"}
-          </h1>
+          <h1 className="font-display text-3xl text-cream mb-1">Logg inn</h1>
           <p className="text-sm text-muted-foreground mb-6">
-            {mode === "signin"
-              ? "Logg inn for å administrere turene dine."
-              : "Registrer admin-kontoen din."}
+            Logg inn for å administrere turene dine.
           </p>
 
           <form onSubmit={submit} className="space-y-4">
@@ -118,19 +103,17 @@ function AuthPage() {
               disabled={busy}
               className="w-full rounded-full bg-primary text-primary-foreground py-2.5 text-sm font-medium hover:shadow-[0_0_30px_oklch(0.72_0.18_50/0.5)] transition-all disabled:opacity-60"
             >
-              {busy ? "Vent…" : mode === "signin" ? "Logg inn" : "Opprett konto"}
+              {busy ? "Vent…" : "Logg inn"}
             </button>
           </form>
 
-          <button
-            type="button"
-            onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-            className="mt-5 w-full text-xs text-muted-foreground hover:text-primary transition-colors"
-          >
-            {mode === "signin"
-              ? "Har du ikke konto? Registrer deg"
-              : "Har du allerede konto? Logg inn"}
-          </button>
+          <div className="mt-6 flex items-start gap-2 rounded-lg border border-border/50 bg-navy/30 p-3 text-[11px] text-muted-foreground">
+            <Lock className="h-3.5 w-3.5 mt-0.5 text-primary/80 shrink-0" />
+            <p>
+              Registrering er stengt. Kun kontoer opprettet av en administrator har tilgang.
+              Kontakt eieren av siden hvis du trenger tilgang.
+            </p>
+          </div>
         </div>
       </div>
     </div>
