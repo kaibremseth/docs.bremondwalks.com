@@ -241,8 +241,10 @@ export const fetchYouTubeVideos = createServerFn({ method: "GET" }).handler(
 
 // Admin-triggered manual refresh: bypasses caches, returns the latest entry
 // so the client can immediately ping Discord via notifyNewYouTubeUpload.
-export const refreshYouTubeFeed = createServerFn({ method: "POST" }).handler(
-  async () => {
+export const refreshYouTubeFeed = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await ensureAdmin(context.userId);
     try {
       const result = await fetchFeed();
       await cacheVideos(result.channelId, result.videos);
@@ -254,5 +256,4 @@ export const refreshYouTubeFeed = createServerFn({ method: "POST" }).handler(
       console.error("[youtube] manual refresh failed", err);
       throw err;
     }
-  },
-);
+  });
