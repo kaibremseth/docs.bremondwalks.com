@@ -13,6 +13,7 @@ import {
   Youtube,
   ImageIcon,
   Clapperboard,
+  Smartphone,
 } from "lucide-react";
 import {
   Sidebar,
