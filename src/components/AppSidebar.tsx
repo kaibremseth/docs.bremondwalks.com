@@ -12,6 +12,7 @@ import {
   Lightbulb,
   Youtube,
   ImageIcon,
+  Clapperboard,
 } from "lucide-react";
 import {
   Sidebar,
