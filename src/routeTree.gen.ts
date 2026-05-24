@@ -17,6 +17,7 @@ import { Route as AppUpcomingRouteImport } from './routes/_app/upcoming'
 import { Route as AppTipsRouteImport } from './routes/_app/tips'
 import { Route as AppThumbnailGeneratorRouteImport } from './routes/_app/thumbnail-generator'
 import { Route as AppStatisticsRouteImport } from './routes/_app/statistics'
+import { Route as AppShortsGeneratorRouteImport } from './routes/_app/shorts-generator'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppOutroGeneratorRouteImport } from './routes/_app/outro-generator'
 import { Route as AppCompletedRouteImport } from './routes/_app/completed'
@@ -64,6 +65,11 @@ const AppStatisticsRoute = AppStatisticsRouteImport.update({
   path: '/statistics',
   getParentRoute: () => AppRoute,
 } as any)
+const AppShortsGeneratorRoute = AppShortsGeneratorRouteImport.update({
+  id: '/shorts-generator',
+  path: '/shorts-generator',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -109,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/completed': typeof AppCompletedRoute
   '/outro-generator': typeof AppOutroGeneratorRoute
   '/settings': typeof AppSettingsRoute
+  '/shorts-generator': typeof AppShortsGeneratorRoute
   '/statistics': typeof AppStatisticsRoute
   '/thumbnail-generator': typeof AppThumbnailGeneratorRoute
   '/tips': typeof AppTipsRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/completed': typeof AppCompletedRoute
   '/outro-generator': typeof AppOutroGeneratorRoute
   '/settings': typeof AppSettingsRoute
+  '/shorts-generator': typeof AppShortsGeneratorRoute
   '/statistics': typeof AppStatisticsRoute
   '/thumbnail-generator': typeof AppThumbnailGeneratorRoute
   '/tips': typeof AppTipsRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/_app/completed': typeof AppCompletedRoute
   '/_app/outro-generator': typeof AppOutroGeneratorRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/shorts-generator': typeof AppShortsGeneratorRoute
   '/_app/statistics': typeof AppStatisticsRoute
   '/_app/thumbnail-generator': typeof AppThumbnailGeneratorRoute
   '/_app/tips': typeof AppTipsRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/completed'
     | '/outro-generator'
     | '/settings'
+    | '/shorts-generator'
     | '/statistics'
     | '/thumbnail-generator'
     | '/tips'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/completed'
     | '/outro-generator'
     | '/settings'
+    | '/shorts-generator'
     | '/statistics'
     | '/thumbnail-generator'
     | '/tips'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/_app/completed'
     | '/_app/outro-generator'
     | '/_app/settings'
+    | '/_app/shorts-generator'
     | '/_app/statistics'
     | '/_app/thumbnail-generator'
     | '/_app/tips'
@@ -265,6 +277,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStatisticsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/shorts-generator': {
+      id: '/_app/shorts-generator'
+      path: '/shorts-generator'
+      fullPath: '/shorts-generator'
+      preLoaderRoute: typeof AppShortsGeneratorRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
@@ -324,6 +343,7 @@ interface AppRouteChildren {
   AppCompletedRoute: typeof AppCompletedRoute
   AppOutroGeneratorRoute: typeof AppOutroGeneratorRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppShortsGeneratorRoute: typeof AppShortsGeneratorRoute
   AppStatisticsRoute: typeof AppStatisticsRoute
   AppThumbnailGeneratorRoute: typeof AppThumbnailGeneratorRoute
   AppTipsRoute: typeof AppTipsRoute
@@ -340,6 +360,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCompletedRoute: AppCompletedRoute,
   AppOutroGeneratorRoute: AppOutroGeneratorRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppShortsGeneratorRoute: AppShortsGeneratorRoute,
   AppStatisticsRoute: AppStatisticsRoute,
   AppThumbnailGeneratorRoute: AppThumbnailGeneratorRoute,
   AppTipsRoute: AppTipsRoute,

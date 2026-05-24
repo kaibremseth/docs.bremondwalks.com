@@ -37,6 +37,7 @@ const en: Dict = {
   "nav.settings": "Settings",
   "nav.thumbnailGenerator": "Thumbnail Generator",
   "nav.outroGenerator": "Outro Generator",
+  "nav.shortsGenerator": "Shorts Generator",
   "nav.studio": "Studio",
   "nav.nextWalk": "Next walk",
 
@@ -315,6 +316,7 @@ const no: Dict = {
   "nav.settings": "Innstillinger",
   "nav.thumbnailGenerator": "Miniatyrgenerator",
   "nav.outroGenerator": "Outrogenerator",
+  "nav.shortsGenerator": "Shorts-generator",
   "nav.studio": "Studio",
   "nav.nextWalk": "Neste tur",
 
