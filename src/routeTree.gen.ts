@@ -18,6 +18,7 @@ import { Route as AppTipsRouteImport } from './routes/_app/tips'
 import { Route as AppThumbnailGeneratorRouteImport } from './routes/_app/thumbnail-generator'
 import { Route as AppStatisticsRouteImport } from './routes/_app/statistics'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppOutroGeneratorRouteImport } from './routes/_app/outro-generator'
 import { Route as AppCompletedRouteImport } from './routes/_app/completed'
 import { Route as AppCitiesRouteImport } from './routes/_app/cities'
 import { Route as AppAtmosphereRouteImport } from './routes/_app/atmosphere'
@@ -68,6 +69,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOutroGeneratorRoute = AppOutroGeneratorRouteImport.update({
+  id: '/outro-generator',
+  path: '/outro-generator',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCompletedRoute = AppCompletedRouteImport.update({
   id: '/completed',
   path: '/completed',
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/atmosphere': typeof AppAtmosphereRoute
   '/cities': typeof AppCitiesRoute
   '/completed': typeof AppCompletedRoute
+  '/outro-generator': typeof AppOutroGeneratorRoute
   '/settings': typeof AppSettingsRoute
   '/statistics': typeof AppStatisticsRoute
   '/thumbnail-generator': typeof AppThumbnailGeneratorRoute
@@ -115,6 +122,7 @@ export interface FileRoutesByTo {
   '/atmosphere': typeof AppAtmosphereRoute
   '/cities': typeof AppCitiesRoute
   '/completed': typeof AppCompletedRoute
+  '/outro-generator': typeof AppOutroGeneratorRoute
   '/settings': typeof AppSettingsRoute
   '/statistics': typeof AppStatisticsRoute
   '/thumbnail-generator': typeof AppThumbnailGeneratorRoute
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/_app/atmosphere': typeof AppAtmosphereRoute
   '/_app/cities': typeof AppCitiesRoute
   '/_app/completed': typeof AppCompletedRoute
+  '/_app/outro-generator': typeof AppOutroGeneratorRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/statistics': typeof AppStatisticsRoute
   '/_app/thumbnail-generator': typeof AppThumbnailGeneratorRoute
@@ -150,6 +159,7 @@ export interface FileRouteTypes {
     | '/atmosphere'
     | '/cities'
     | '/completed'
+    | '/outro-generator'
     | '/settings'
     | '/statistics'
     | '/thumbnail-generator'
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/atmosphere'
     | '/cities'
     | '/completed'
+    | '/outro-generator'
     | '/settings'
     | '/statistics'
     | '/thumbnail-generator'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/_app/atmosphere'
     | '/_app/cities'
     | '/_app/completed'
+    | '/_app/outro-generator'
     | '/_app/settings'
     | '/_app/statistics'
     | '/_app/thumbnail-generator'
@@ -260,6 +272,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/outro-generator': {
+      id: '/_app/outro-generator'
+      path: '/outro-generator'
+      fullPath: '/outro-generator'
+      preLoaderRoute: typeof AppOutroGeneratorRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/completed': {
       id: '/_app/completed'
       path: '/completed'
@@ -303,6 +322,7 @@ interface AppRouteChildren {
   AppAtmosphereRoute: typeof AppAtmosphereRoute
   AppCitiesRoute: typeof AppCitiesRoute
   AppCompletedRoute: typeof AppCompletedRoute
+  AppOutroGeneratorRoute: typeof AppOutroGeneratorRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppStatisticsRoute: typeof AppStatisticsRoute
   AppThumbnailGeneratorRoute: typeof AppThumbnailGeneratorRoute
@@ -318,6 +338,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAtmosphereRoute: AppAtmosphereRoute,
   AppCitiesRoute: AppCitiesRoute,
   AppCompletedRoute: AppCompletedRoute,
+  AppOutroGeneratorRoute: AppOutroGeneratorRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppStatisticsRoute: AppStatisticsRoute,
   AppThumbnailGeneratorRoute: AppThumbnailGeneratorRoute,
