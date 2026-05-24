@@ -200,6 +200,51 @@ export type Database = {
         }
         Relationships: []
       }
+      generated_shorts: {
+        Row: {
+          atmosphere_labels: string[]
+          city: string
+          clip_end: number
+          clip_start: number
+          created_at: string
+          crop_offset: number
+          id: string
+          source_name: string
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          video_url: string
+        }
+        Insert: {
+          atmosphere_labels?: string[]
+          city?: string
+          clip_end?: number
+          clip_start?: number
+          created_at?: string
+          crop_offset?: number
+          id?: string
+          source_name?: string
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          video_url: string
+        }
+        Update: {
+          atmosphere_labels?: string[]
+          city?: string
+          clip_end?: number
+          clip_start?: number
+          created_at?: string
+          crop_offset?: number
+          id?: string
+          source_name?: string
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          video_url?: string
+        }
+        Relationships: []
+      }
       generated_thumbnails: {
         Row: {
           atmosphere_labels: string[]
