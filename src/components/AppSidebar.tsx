@@ -43,6 +43,7 @@ const baseItems = [
   { key: "nav.tips", url: "/tips", icon: Lightbulb, adminOnly: false },
   { key: "nav.thumbnailGenerator", url: "/thumbnail-generator", icon: ImageIcon, adminOnly: true },
   { key: "nav.outroGenerator", url: "/outro-generator", icon: Clapperboard, adminOnly: true },
+  { key: "nav.shortsGenerator", url: "/shorts-generator", icon: Smartphone, adminOnly: true },
   { key: "nav.statistics", url: "/statistics", icon: BarChart3, adminOnly: false },
   { key: "nav.settings", url: "/settings", icon: Settings, adminOnly: true },
 ];
