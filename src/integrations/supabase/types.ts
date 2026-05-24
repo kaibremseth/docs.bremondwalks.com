@@ -143,6 +143,63 @@ export type Database = {
         }
         Relationships: []
       }
+      generated_outros: {
+        Row: {
+          background_url: string | null
+          background_video_url: string | null
+          city: string
+          country: string
+          created_at: string
+          distance: string
+          duration: string
+          filmed_date: string
+          id: string
+          scene1_image_url: string | null
+          scene2_image_url: string | null
+          scene3_image_url: string | null
+          scene4_image_url: string | null
+          steps: string
+          updated_at: string
+          walk_type: string
+        }
+        Insert: {
+          background_url?: string | null
+          background_video_url?: string | null
+          city?: string
+          country?: string
+          created_at?: string
+          distance?: string
+          duration?: string
+          filmed_date?: string
+          id?: string
+          scene1_image_url?: string | null
+          scene2_image_url?: string | null
+          scene3_image_url?: string | null
+          scene4_image_url?: string | null
+          steps?: string
+          updated_at?: string
+          walk_type?: string
+        }
+        Update: {
+          background_url?: string | null
+          background_video_url?: string | null
+          city?: string
+          country?: string
+          created_at?: string
+          distance?: string
+          duration?: string
+          filmed_date?: string
+          id?: string
+          scene1_image_url?: string | null
+          scene2_image_url?: string | null
+          scene3_image_url?: string | null
+          scene4_image_url?: string | null
+          steps?: string
+          updated_at?: string
+          walk_type?: string
+        }
+        Relationships: []
+      }
       generated_thumbnails: {
         Row: {
           atmosphere_labels: string[]
