@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppVideosRouteImport } from './routes/_app/videos'
 import { Route as AppUpcomingRouteImport } from './routes/_app/upcoming'
+import { Route as AppTripPlannerRouteImport } from './routes/_app/trip-planner'
 import { Route as AppTipsRouteImport } from './routes/_app/tips'
 import { Route as AppThumbnailGeneratorRouteImport } from './routes/_app/thumbnail-generator'
 import { Route as AppStatisticsRouteImport } from './routes/_app/statistics'
@@ -48,6 +49,11 @@ const AppVideosRoute = AppVideosRouteImport.update({
 const AppUpcomingRoute = AppUpcomingRouteImport.update({
   id: '/upcoming',
   path: '/upcoming',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTripPlannerRoute = AppTripPlannerRouteImport.update({
+  id: '/trip-planner',
+  path: '/trip-planner',
   getParentRoute: () => AppRoute,
 } as any)
 const AppTipsRoute = AppTipsRouteImport.update({
@@ -119,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/statistics': typeof AppStatisticsRoute
   '/thumbnail-generator': typeof AppThumbnailGeneratorRoute
   '/tips': typeof AppTipsRoute
+  '/trip-planner': typeof AppTripPlannerRoute
   '/upcoming': typeof AppUpcomingRoute
   '/videos': typeof AppVideosRoute
   '/edit/$id': typeof AppEditIdRoute
@@ -135,6 +142,7 @@ export interface FileRoutesByTo {
   '/statistics': typeof AppStatisticsRoute
   '/thumbnail-generator': typeof AppThumbnailGeneratorRoute
   '/tips': typeof AppTipsRoute
+  '/trip-planner': typeof AppTripPlannerRoute
   '/upcoming': typeof AppUpcomingRoute
   '/videos': typeof AppVideosRoute
   '/': typeof AppIndexRoute
@@ -154,6 +162,7 @@ export interface FileRoutesById {
   '/_app/statistics': typeof AppStatisticsRoute
   '/_app/thumbnail-generator': typeof AppThumbnailGeneratorRoute
   '/_app/tips': typeof AppTipsRoute
+  '/_app/trip-planner': typeof AppTripPlannerRoute
   '/_app/upcoming': typeof AppUpcomingRoute
   '/_app/videos': typeof AppVideosRoute
   '/_app/': typeof AppIndexRoute
@@ -174,6 +183,7 @@ export interface FileRouteTypes {
     | '/statistics'
     | '/thumbnail-generator'
     | '/tips'
+    | '/trip-planner'
     | '/upcoming'
     | '/videos'
     | '/edit/$id'
@@ -190,6 +200,7 @@ export interface FileRouteTypes {
     | '/statistics'
     | '/thumbnail-generator'
     | '/tips'
+    | '/trip-planner'
     | '/upcoming'
     | '/videos'
     | '/'
@@ -208,6 +219,7 @@ export interface FileRouteTypes {
     | '/_app/statistics'
     | '/_app/thumbnail-generator'
     | '/_app/tips'
+    | '/_app/trip-planner'
     | '/_app/upcoming'
     | '/_app/videos'
     | '/_app/'
@@ -254,6 +266,13 @@ declare module '@tanstack/react-router' {
       path: '/upcoming'
       fullPath: '/upcoming'
       preLoaderRoute: typeof AppUpcomingRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/trip-planner': {
+      id: '/_app/trip-planner'
+      path: '/trip-planner'
+      fullPath: '/trip-planner'
+      preLoaderRoute: typeof AppTripPlannerRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/tips': {
@@ -347,6 +366,7 @@ interface AppRouteChildren {
   AppStatisticsRoute: typeof AppStatisticsRoute
   AppThumbnailGeneratorRoute: typeof AppThumbnailGeneratorRoute
   AppTipsRoute: typeof AppTipsRoute
+  AppTripPlannerRoute: typeof AppTripPlannerRoute
   AppUpcomingRoute: typeof AppUpcomingRoute
   AppVideosRoute: typeof AppVideosRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -364,6 +384,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppStatisticsRoute: AppStatisticsRoute,
   AppThumbnailGeneratorRoute: AppThumbnailGeneratorRoute,
   AppTipsRoute: AppTipsRoute,
+  AppTripPlannerRoute: AppTripPlannerRoute,
   AppUpcomingRoute: AppUpcomingRoute,
   AppVideosRoute: AppVideosRoute,
   AppIndexRoute: AppIndexRoute,
