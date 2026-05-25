@@ -14,6 +14,7 @@ import {
   ImageIcon,
   Clapperboard,
   Smartphone,
+  Route as RouteIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -44,6 +45,7 @@ const baseItems = [
   { key: "nav.thumbnailGenerator", url: "/thumbnail-generator", icon: ImageIcon, adminOnly: true },
   { key: "nav.outroGenerator", url: "/outro-generator", icon: Clapperboard, adminOnly: true },
   { key: "nav.shortsGenerator", url: "/shorts-generator", icon: Smartphone, adminOnly: true },
+  { key: "nav.tripPlanner", url: "/trip-planner", icon: RouteIcon, adminOnly: true },
   { key: "nav.statistics", url: "/statistics", icon: BarChart3, adminOnly: false },
   { key: "nav.settings", url: "/settings", icon: Settings, adminOnly: true },
 ];
