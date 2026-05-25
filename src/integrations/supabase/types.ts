@@ -110,6 +110,42 @@ export type Database = {
         }
         Relationships: []
       }
+      europe_trips: {
+        Row: {
+          cover_image_url: string | null
+          created_at: string
+          end_date: string | null
+          id: string
+          notes: string | null
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          cover_image_url?: string | null
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          notes?: string | null
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          cover_image_url?: string | null
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          notes?: string | null
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       filming_tips: {
         Row: {
           category: string
@@ -351,6 +387,217 @@ export type Database = {
             columns: ["filming_tip_id"]
             isOneToOne: false
             referencedRelation: "filming_tips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_legs: {
+        Row: {
+          arrival_city: string
+          arrival_time: string | null
+          booking_notes: string | null
+          created_at: string
+          departure_city: string
+          departure_time: string | null
+          id: string
+          position: number
+          status: string
+          ticket_url: string | null
+          transport_type: string
+          trip_id: string
+          updated_at: string
+        }
+        Insert: {
+          arrival_city?: string
+          arrival_time?: string | null
+          booking_notes?: string | null
+          created_at?: string
+          departure_city?: string
+          departure_time?: string | null
+          id?: string
+          position?: number
+          status?: string
+          ticket_url?: string | null
+          transport_type?: string
+          trip_id: string
+          updated_at?: string
+        }
+        Update: {
+          arrival_city?: string
+          arrival_time?: string | null
+          booking_notes?: string | null
+          created_at?: string
+          departure_city?: string
+          departure_time?: string | null
+          id?: string
+          position?: number
+          status?: string
+          ticket_url?: string | null
+          transport_type?: string
+          trip_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_legs_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "europe_trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_stops: {
+        Row: {
+          area_notes: string | null
+          atmosphere_goals: string[]
+          blue_hour: string | null
+          booking_confirmation: string | null
+          check_in: string | null
+          check_out: string | null
+          city: string
+          country: string
+          created_at: string
+          filming_date: string | null
+          gear_checklist: string[]
+          hotel_address: string | null
+          hotel_name: string | null
+          id: string
+          inspiration_image_urls: string[]
+          location_refs: string[]
+          position: number
+          route_name: string | null
+          route_notes: string | null
+          route_screenshot_urls: string[]
+          status: string
+          sunset_time: string | null
+          trip_id: string
+          updated_at: string
+          walk_type: string | null
+          walking_distance: string | null
+          weather_notes: string | null
+        }
+        Insert: {
+          area_notes?: string | null
+          atmosphere_goals?: string[]
+          blue_hour?: string | null
+          booking_confirmation?: string | null
+          check_in?: string | null
+          check_out?: string | null
+          city?: string
+          country?: string
+          created_at?: string
+          filming_date?: string | null
+          gear_checklist?: string[]
+          hotel_address?: string | null
+          hotel_name?: string | null
+          id?: string
+          inspiration_image_urls?: string[]
+          location_refs?: string[]
+          position?: number
+          route_name?: string | null
+          route_notes?: string | null
+          route_screenshot_urls?: string[]
+          status?: string
+          sunset_time?: string | null
+          trip_id: string
+          updated_at?: string
+          walk_type?: string | null
+          walking_distance?: string | null
+          weather_notes?: string | null
+        }
+        Update: {
+          area_notes?: string | null
+          atmosphere_goals?: string[]
+          blue_hour?: string | null
+          booking_confirmation?: string | null
+          check_in?: string | null
+          check_out?: string | null
+          city?: string
+          country?: string
+          created_at?: string
+          filming_date?: string | null
+          gear_checklist?: string[]
+          hotel_address?: string | null
+          hotel_name?: string | null
+          id?: string
+          inspiration_image_urls?: string[]
+          location_refs?: string[]
+          position?: number
+          route_name?: string | null
+          route_notes?: string | null
+          route_screenshot_urls?: string[]
+          status?: string
+          sunset_time?: string | null
+          trip_id?: string
+          updated_at?: string
+          walk_type?: string | null
+          walking_distance?: string | null
+          weather_notes?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_stops_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "europe_trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trip_uploads: {
+        Row: {
+          created_at: string
+          editing_status: string
+          id: string
+          notes: string | null
+          planned_upload_date: string | null
+          stop_id: string | null
+          thumbnail_status: string
+          trip_id: string
+          updated_at: string
+          upload_status: string
+          youtube_title_draft: string | null
+        }
+        Insert: {
+          created_at?: string
+          editing_status?: string
+          id?: string
+          notes?: string | null
+          planned_upload_date?: string | null
+          stop_id?: string | null
+          thumbnail_status?: string
+          trip_id: string
+          updated_at?: string
+          upload_status?: string
+          youtube_title_draft?: string | null
+        }
+        Update: {
+          created_at?: string
+          editing_status?: string
+          id?: string
+          notes?: string | null
+          planned_upload_date?: string | null
+          stop_id?: string | null
+          thumbnail_status?: string
+          trip_id?: string
+          updated_at?: string
+          upload_status?: string
+          youtube_title_draft?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_uploads_stop_id_fkey"
+            columns: ["stop_id"]
+            isOneToOne: false
+            referencedRelation: "trip_stops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_uploads_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "europe_trips"
             referencedColumns: ["id"]
           },
         ]
