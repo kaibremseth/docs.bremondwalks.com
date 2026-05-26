@@ -5,6 +5,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Youtube,
   MapPin,
   Calendar,
@@ -19,18 +26,17 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
-import { useTours } from "@/hooks/useTours";
+import { useTours, type TourStatus } from "@/hooks/useTours";
 import { ImageUpload } from "@/components/ImageUpload";
 import { FilmingTipPicker } from "@/components/FilmingTipPicker";
 import { AtmosphereTagPicker } from "@/components/AtmosphereTagPicker";
 import { useServerFn } from "@tanstack/react-start";
-import { completeTourDetails } from "@/lib/tours.functions";
+import { completeTourDetails, updateTour } from "@/lib/tours.functions";
 import { notifyTourEvent } from "@/lib/discord.functions";
-
 
 export const Route = createFileRoute("/_app/edit/$id")({
   head: () => ({
-    meta: [{ title: "Complete Tour Details — BremondWalks" }],
+    meta: [{ title: "Edit Tour — BremondWalks" }],
   }),
   component: EditTourPage,
 });
@@ -62,9 +68,11 @@ function EditTourPage() {
   const qc = useQueryClient();
   const { data } = useTours();
   const complete = useServerFn(completeTourDetails);
+  const update = useServerFn(updateTour);
   const notify = useServerFn(notifyTourEvent);
   const tour = useMemo(() => data?.all.find((t) => t.id === id), [data, id]);
 
+  const [status, setStatus] = useState<TourStatus>("Planned");
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [filmingTipId, setFilmingTipId] = useState<string | null>(null);
@@ -73,13 +81,13 @@ function EditTourPage() {
 
   useEffect(() => {
     if (tour) {
+      setStatus(tour.status);
       setThumbnailUrl(tour.thumbnail.startsWith("http") ? tour.thumbnail : null);
       setTags(tour.atmosphereTags ?? []);
       setFilmingTipId(tour.filmingTipId ?? null);
       setCustomFilmingTip(tour.customFilmingTip ?? "");
     }
   }, [tour]);
-
 
   if (loading) return <div className="text-cream/60 text-sm">Loading…</div>;
 
@@ -104,12 +112,13 @@ function EditTourPage() {
     );
   }
 
-  const isPending = tour.status === "Pending Details";
+  const wasPending = tour.status === "Pending Details";
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!tour) return;
     const f = new FormData(e.currentTarget);
+    const cleanTags = tags.map((s) => s.trim()).filter(Boolean).slice(0, 20);
     const payload = {
       id: tour.id,
       title: String(f.get("title") ?? tour.title),
@@ -120,10 +129,7 @@ function EditTourPage() {
       distance_km: f.get("distance") ? Number(f.get("distance")) : null,
       duration_min: f.get("duration") ? Number(f.get("duration")) : null,
       steps: f.get("steps") ? Number(f.get("steps")) : null,
-      atmosphere_tags: tags
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .slice(0, 20),
+      atmosphere_tags: cleanTags,
       thumbnail_url: thumbnailUrl,
       youtube_url: String(f.get("youtube") ?? "") || tour.youtube || null,
       filming_tip_id: filmingTipId,
@@ -132,24 +138,37 @@ function EditTourPage() {
 
     setBusy(true);
     try {
-      await complete({ data: payload });
-      toast.success("Tour completed and added to statistics.");
-      notify({
-        data: {
-          kind: "completed",
-          title: payload.title,
-          city: payload.city,
-          country: payload.country,
-          date: payload.tour_date,
-          notes: payload.notes,
-          thumbnail: payload.thumbnail_url,
-          youtube: payload.youtube_url,
-          distance_km: payload.distance_km,
-          duration_min: payload.duration_min,
-        },
-      }).catch(() => {});
+      // If transitioning from Pending Details → Completed, run the completion flow.
+      if (wasPending && status === "Completed") {
+        await complete({ data: payload });
+        notify({
+          data: {
+            kind: "completed",
+            title: payload.title,
+            city: payload.city,
+            country: payload.country,
+            date: payload.tour_date,
+            notes: payload.notes,
+            thumbnail: payload.thumbnail_url,
+            youtube: payload.youtube_url,
+            distance_km: payload.distance_km,
+            duration_min: payload.duration_min,
+          },
+        }).catch(() => {});
+        toast.success("Tour completed and added to statistics.");
+      } else {
+        await update({ data: { ...payload, status } });
+        toast.success("Tour updated successfully");
+      }
       qc.invalidateQueries({ queryKey: ["tours"] });
-      navigate({ to: "/completed" });
+      navigate({
+        to:
+          status === "Completed"
+            ? "/completed"
+            : status === "Planned"
+              ? "/upcoming"
+              : "/",
+      });
     } catch (err) {
       toast.error((err as Error).message);
     } finally {
@@ -160,16 +179,16 @@ function EditTourPage() {
   return (
     <div>
       <PageHeader
-        eyebrow={isPending ? "Awaiting metadata" : "Edit"}
-        title={isPending ? "Complete the tour details" : "Edit tour"}
+        eyebrow={wasPending ? "Awaiting metadata" : "Edit"}
+        title={wasPending ? "Complete the tour details" : "Edit tour"}
         subtitle={
-          isPending
+          wasPending
             ? "Imported automatically from a YouTube upload. Fill in the missing pieces to update the map, archive and statistics."
             : "Update the metadata for this walking tour."
         }
       />
 
-      {isPending && (
+      {wasPending && (
         <div className="mb-5 flex items-center gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 px-5 py-3 text-amber-100">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <div className="text-sm">
@@ -202,13 +221,17 @@ function EditTourPage() {
                 className="bg-navy/40 border-border/60 h-11 text-cream"
               />
             </Field>
-            <Field label="YouTube URL" icon={Youtube}>
-              <Input
-                name="youtube"
-                defaultValue={tour.youtube ?? ""}
-                placeholder="https://youtube.com/…"
-                className="bg-navy/40 border-border/60 h-11 text-cream"
-              />
+            <Field label="Status">
+              <Select value={status} onValueChange={(v) => setStatus(v as TourStatus)}>
+                <SelectTrigger className="bg-navy/40 border-border/60 h-11 text-cream">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Planned">Planned</SelectItem>
+                  <SelectItem value="Completed">Completed</SelectItem>
+                  <SelectItem value="Pending Details">Pending Details</SelectItem>
+                </SelectContent>
+              </Select>
             </Field>
           </div>
 
@@ -232,6 +255,15 @@ function EditTourPage() {
               />
             </Field>
           </div>
+
+          <Field label="YouTube URL" icon={Youtube}>
+            <Input
+              name="youtube"
+              defaultValue={tour.youtube ?? ""}
+              placeholder="https://youtube.com/…"
+              className="bg-navy/40 border-border/60 h-11 text-cream"
+            />
+          </Field>
 
           <div className="grid md:grid-cols-3 gap-5">
             <Field label="Distance (km)" icon={Footprints}>
@@ -284,7 +316,7 @@ function EditTourPage() {
           <div className="flex justify-end gap-3 pt-4">
             <button
               type="button"
-              onClick={() => navigate({ to: "/completed" })}
+              onClick={() => navigate({ to: "/" })}
               className="rounded-full px-5 py-2.5 text-sm text-cream/80 hover:text-cream transition-colors"
             >
               Cancel
@@ -294,7 +326,11 @@ function EditTourPage() {
               disabled={busy}
               className="rounded-full bg-primary text-primary-foreground px-6 py-2.5 text-sm font-medium hover:shadow-[0_0_30px_oklch(0.72_0.18_50/0.5)] transition-all disabled:opacity-60"
             >
-              {busy ? "Saving…" : "Mark as completed"}
+              {busy
+                ? "Saving…"
+                : wasPending && status === "Completed"
+                  ? "Mark as completed"
+                  : "Save changes"}
             </button>
           </div>
         </div>
@@ -314,6 +350,7 @@ function EditTourPage() {
             </div>
             <div className="text-[11px] text-muted-foreground mt-2 text-center">
               Falls back to the YouTube thumbnail if left empty.
+            </div>
           </div>
 
           <FilmingTipPicker
@@ -324,8 +361,6 @@ function EditTourPage() {
               setCustomFilmingTip(custom);
             }}
           />
-        </div>
-
         </div>
       </form>
     </div>
