@@ -221,6 +221,16 @@ export function TourCard({ tour }: { tour: Tour }) {
               Complete
             </Link>
           )}
+          {isAdmin && !isAdminLoading && !pending && (
+            <Link
+              to="/edit/$id"
+              params={{ id: tour.id }}
+              className="glass-strong rounded-full h-8 w-8 grid place-items-center text-cream/80 hover:bg-primary/20 hover:text-primary transition-colors"
+              aria-label="Edit tour"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </Link>
+          )}
           {isAdmin && !isAdminLoading && (
             <AlertDialog open={open} onOpenChange={setOpen}>
               <AlertDialogTrigger asChild>
