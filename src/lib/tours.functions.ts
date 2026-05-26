@@ -128,3 +128,36 @@ export const updateTourFilmingTip = createServerFn({ method: "POST" })
     return { success: true };
   });
 
+// ---- Generic update for any tour (planned/completed/pending) ----
+const UpdateSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().min(1).max(300),
+  city: z.string().min(1).max(120),
+  country: z.string().min(1).max(120),
+  tour_date: z.string().min(1).max(40),
+  status: z.enum(["Planned", "Completed", "Pending Details"]),
+  notes: z.string().max(2000).nullable().optional(),
+  distance_km: z.number().min(0).max(1000).nullable().optional(),
+  duration_min: z.number().int().min(0).max(100000).nullable().optional(),
+  steps: z.number().int().min(0).max(10_000_000).nullable().optional(),
+  atmosphere_tags: z.array(z.string().min(1).max(40)).max(20).nullable().optional(),
+  thumbnail_url: z.string().url().nullable().optional(),
+  youtube_url: z.string().url().nullable().optional(),
+  filming_tip_id: z.string().uuid().nullable().optional(),
+  custom_filming_tip: z.string().max(2000).nullable().optional(),
+});
+
+export const updateTour = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => UpdateSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    await ensureAdmin(context.userId);
+    const { id, ...patch } = data;
+    const { error } = await supabaseAdmin
+      .from("tours")
+      .update(patch)
+      .eq("id", id);
+    if (error) throw error;
+    return { success: true };
+  });
+
