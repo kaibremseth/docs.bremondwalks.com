@@ -21,6 +21,7 @@ import {
   Footprints,
   Clock,
   Youtube,
+  Pencil,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_app/")({
