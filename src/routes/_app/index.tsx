@@ -142,10 +142,22 @@ function Dashboard() {
                   {new Date(next.date).toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" })}
                 </div>
                 <p className="mt-4 text-sm text-cream/70 leading-relaxed">{next.notes}</p>
-                <Link to="/upcoming"
-                  className="mt-6 inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-primary hover:gap-3 transition-all">
-                  {t("dash.openItinerary")} <ArrowUpRight className="h-3.5 w-3.5" />
-                </Link>
+                <div className="mt-5 flex items-center gap-3">
+                  <Link to="/upcoming"
+                    className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-primary hover:gap-3 transition-all">
+                    {t("dash.openItinerary")} <ArrowUpRight className="h-3.5 w-3.5" />
+                  </Link>
+                  {isAdmin && (
+                    <Link
+                      to="/edit/$id"
+                      params={{ id: next.id }}
+                      className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.15em] text-cream/60 hover:text-primary transition-colors"
+                    >
+                      <Pencil className="h-3 w-3" />
+                      Edit
+                    </Link>
+                  )}
+                </div>
               </div>
             </div>
           </div>
