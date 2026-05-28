@@ -47,6 +47,17 @@ function Dashboard() {
   const { data: yt } = useYouTube();
   const { isAdmin } = useAuth();
   const { t } = useT();
+  const qc = useQueryClient();
+  const updateStatus = useServerFn(updateTourStatus);
+  const statusMutation = useMutation({
+    mutationFn: (vars: { id: string; status: TourStatus }) =>
+      updateStatus({ data: vars }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["tours"] });
+      toast.success(t("tour.status.updated"));
+    },
+    onError: (err) => toast.error((err as Error).message),
+  });
   const upcoming = data?.upcoming ?? [];
   const completed = data?.completed ?? [];
   const pending = data?.pending ?? [];
