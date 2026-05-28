@@ -291,7 +291,19 @@ function Dashboard() {
         />
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
           {upcoming.map((tour) => (
-            <TourCard key={tour.id} tour={tour} />
+            <TourCard
+              key={tour.id}
+              tour={tour}
+              onStatusChange={
+                isAdmin
+                  ? (id, status) => statusMutation.mutate({ id, status })
+                  : undefined
+              }
+              statusChanging={
+                statusMutation.isPending &&
+                statusMutation.variables?.id === tour.id
+              }
+            />
           ))}
         </div>
       </section>
