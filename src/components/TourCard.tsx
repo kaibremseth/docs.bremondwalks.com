@@ -5,6 +5,14 @@ import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { useDeleteTour } from "@/hooks/useDeleteTour";
 import { useWeather } from "@/hooks/useWeather";
+import type { TourStatus } from "@/hooks/useTours";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   MapPin,
   Calendar,
@@ -22,6 +30,7 @@ import {
   Trash2,
   Pencil,
   Lightbulb,
+  Loader2,
 
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -144,7 +153,15 @@ function TourFilmingTip({ tour }: { tour: Tour }) {
 }
 
 
-export function TourCard({ tour }: { tour: Tour }) {
+export function TourCard({
+  tour,
+  onStatusChange,
+  statusChanging,
+}: {
+  tour: Tour;
+  onStatusChange?: (id: string, status: TourStatus) => void;
+  statusChanging?: boolean;
+}) {
   const completed = tour.status === "Completed";
   const pending = tour.status === "Pending Details";
   const { isAdmin, isAdminLoading, user } = useAuth();
@@ -230,6 +247,29 @@ export function TourCard({ tour }: { tour: Tour }) {
             >
               <Pencil className="h-3.5 w-3.5" />
             </Link>
+          )}
+          {isAdmin && !isAdminLoading && onStatusChange && (
+            <Select
+              value={tour.status}
+              onValueChange={(v) => onStatusChange(tour.id, v as TourStatus)}
+              disabled={statusChanging}
+            >
+              <SelectTrigger
+                aria-label="Change status"
+                className="glass-strong rounded-full h-8 w-auto min-w-0 px-3 border-0 text-[10px] uppercase tracking-[0.15em] text-cream/80 hover:text-primary transition-colors gap-1.5 [&>svg]:opacity-70"
+              >
+                {statusChanging ? (
+                  <Loader2 className="h-3 w-3 animate-spin text-primary" />
+                ) : (
+                  <SelectValue />
+                )}
+              </SelectTrigger>
+              <SelectContent className="glass-strong border-border/60 bg-ink/95 text-cream">
+                <SelectItem value="Planned">Planned</SelectItem>
+                <SelectItem value="Completed">Completed</SelectItem>
+                <SelectItem value="Pending Details">Pending Details</SelectItem>
+              </SelectContent>
+            </Select>
           )}
           {isAdmin && !isAdminLoading && (
             <AlertDialog open={open} onOpenChange={setOpen}>

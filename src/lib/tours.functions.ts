@@ -161,3 +161,22 @@ export const updateTour = createServerFn({ method: "POST" })
     return { success: true };
   });
 
+// ---- Lightweight status-only update (used by inline dashboard toggle) ----
+const StatusUpdateSchema = z.object({
+  id: z.string().uuid(),
+  status: z.enum(["Planned", "Completed", "Pending Details"]),
+});
+
+export const updateTourStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => StatusUpdateSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    await ensureAdmin(context.userId);
+    const { error } = await supabaseAdmin
+      .from("tours")
+      .update({ status: data.status })
+      .eq("id", data.id);
+    if (error) throw error;
+    return { success: true };
+  });
+

@@ -293,6 +293,8 @@ const en: Dict = {
   // TourCard
   "tips.noTipYet": "No filming tip yet",
   "tips.label": "Filming tip",
+  "tour.status.updated": "Status updated",
+  "tour.status.change": "Change status",
 };
 
 const no: Dict = {
@@ -564,6 +566,8 @@ const no: Dict = {
   // TourCard
   "tips.noTipYet": "Ingen filmtips ennå",
   "tips.label": "Filmtips",
+  "tour.status.updated": "Status oppdatert",
+  "tour.status.change": "Endre status",
 };
 
 export const translations: Record<LanguageCode, Dict> = { en, no };
