@@ -3,12 +3,16 @@ import { PageHeader } from "@/components/PageHeader";
 import { TourCard } from "@/components/TourCard";
 import { FeaturedLatestWalk } from "@/components/FeaturedLatestWalk";
 import { EuropeMap } from "@/components/EuropeMap";
-import { useTours } from "@/hooks/useTours";
+import { useTours, type TourStatus } from "@/hooks/useTours";
 import { useYouTube } from "@/hooks/useYouTube";
 import { RandomFilmingTip } from "@/components/RandomFilmingTip";
 
 import { useAuth } from "@/hooks/useAuth";
 import { useT } from "@/i18n/LanguageProvider";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { updateTourStatus } from "@/lib/tours.functions";
+import { toast } from "sonner";
 import heroImg from "@/assets/hero.jpg";
 import {
   ArrowUpRight,
