@@ -5,6 +5,14 @@ import { Link } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { useDeleteTour } from "@/hooks/useDeleteTour";
 import { useWeather } from "@/hooks/useWeather";
+import type { TourStatus } from "@/hooks/useTours";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   MapPin,
   Calendar,
@@ -22,6 +30,7 @@ import {
   Trash2,
   Pencil,
   Lightbulb,
+  Loader2,
 
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
