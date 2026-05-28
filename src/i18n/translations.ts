@@ -293,6 +293,8 @@ const en: Dict = {
   // TourCard
   "tips.noTipYet": "No filming tip yet",
   "tips.label": "Filming tip",
+  "tour.status.updated": "Status updated",
+  "tour.status.change": "Change status",
 };
 
 const no: Dict = {
