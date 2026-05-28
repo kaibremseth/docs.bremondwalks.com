@@ -153,7 +153,15 @@ function TourFilmingTip({ tour }: { tour: Tour }) {
 }
 
 
-export function TourCard({ tour }: { tour: Tour }) {
+export function TourCard({
+  tour,
+  onStatusChange,
+  statusChanging,
+}: {
+  tour: Tour;
+  onStatusChange?: (id: string, status: TourStatus) => void;
+  statusChanging?: boolean;
+}) {
   const completed = tour.status === "Completed";
   const pending = tour.status === "Pending Details";
   const { isAdmin, isAdminLoading, user } = useAuth();
