@@ -90,6 +90,8 @@ function VideosPage() {
           </a>
         ))}
       </div>
+
+      <SupportCard />
     </div>
   );
 }
