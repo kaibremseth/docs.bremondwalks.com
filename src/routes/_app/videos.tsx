@@ -4,6 +4,7 @@ import { useYouTube } from "@/hooks/useYouTube";
 import { useT } from "@/i18n/LanguageProvider";
 import { Youtube, ExternalLink } from "lucide-react";
 import { VideoCardSkeleton } from "@/components/Skeletons";
+import { SupportCard } from "@/components/SupportCard";
 
 export const Route = createFileRoute("/_app/videos")({
   head: () => ({
@@ -89,6 +90,8 @@ function VideosPage() {
           </a>
         ))}
       </div>
+
+      <SupportCard />
     </div>
   );
 }

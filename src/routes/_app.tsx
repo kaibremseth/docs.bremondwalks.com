@@ -10,6 +10,8 @@ import { NotificationsProvider } from "@/hooks/useNotifications";
 import { LanguageProvider, useT } from "@/i18n/LanguageProvider";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { GlobalSearch } from "@/components/GlobalSearch";
+import { KofiFooter } from "@/components/KofiFooter";
+import { KofiPopup } from "@/components/KofiPopup";
 import { LogIn, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -29,6 +31,8 @@ function AppLayout() {
               <main className="relative px-3 sm:px-4 md:px-8 py-5 md:py-10 max-w-[1500px] w-full mx-auto overflow-x-hidden">
                 <Outlet />
               </main>
+              <KofiFooter />
+              <KofiPopup />
             </SidebarInset>
           </div>
         </SidebarProvider>

@@ -9,6 +9,15 @@ export type AppSettings = {
   tagline: string | null;
   youtube_channel_id: string | null;
   discord_enabled: boolean;
+  kofi_enabled: boolean;
+  kofi_url: string;
+  kofi_footer_enabled: boolean;
+  kofi_community_enabled: boolean;
+  kofi_popup_enabled: boolean;
+  kofi_popup_delay: number;
+  kofi_popup_title: string;
+  kofi_popup_description: string;
+  kofi_popup_button_text: string;
   updated_at: string;
 };
 
