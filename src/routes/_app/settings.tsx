@@ -153,6 +153,8 @@ function Settings() {
       </div>
 
       <DiscordSettingsPanel />
+
+      <SupportSettingsPanel />
     </div>
   );
 }
