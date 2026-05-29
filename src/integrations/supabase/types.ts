@@ -21,6 +21,15 @@ export type Database = {
           default_language: string
           discord_enabled: boolean
           id: string
+          kofi_community_enabled: boolean
+          kofi_enabled: boolean
+          kofi_footer_enabled: boolean
+          kofi_popup_button_text: string
+          kofi_popup_delay: number
+          kofi_popup_description: string
+          kofi_popup_enabled: boolean
+          kofi_popup_title: string
+          kofi_url: string
           tagline: string | null
           theme: string
           updated_at: string
@@ -32,6 +41,15 @@ export type Database = {
           default_language?: string
           discord_enabled?: boolean
           id?: string
+          kofi_community_enabled?: boolean
+          kofi_enabled?: boolean
+          kofi_footer_enabled?: boolean
+          kofi_popup_button_text?: string
+          kofi_popup_delay?: number
+          kofi_popup_description?: string
+          kofi_popup_enabled?: boolean
+          kofi_popup_title?: string
+          kofi_url?: string
           tagline?: string | null
           theme?: string
           updated_at?: string
@@ -43,6 +61,15 @@ export type Database = {
           default_language?: string
           discord_enabled?: boolean
           id?: string
+          kofi_community_enabled?: boolean
+          kofi_enabled?: boolean
+          kofi_footer_enabled?: boolean
+          kofi_popup_button_text?: string
+          kofi_popup_delay?: number
+          kofi_popup_description?: string
+          kofi_popup_enabled?: boolean
+          kofi_popup_title?: string
+          kofi_url?: string
           tagline?: string | null
           theme?: string
           updated_at?: string
