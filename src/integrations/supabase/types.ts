@@ -16,64 +16,118 @@ export type Database = {
     Tables: {
       app_settings: {
         Row: {
+          app_label: string
+          app_url: string
+          app_visible: boolean
           brand_name: string
           created_at: string
           default_language: string
           discord_enabled: boolean
+          discord_label: string
+          discord_url: string
+          discord_visible: boolean
           id: string
           kofi_community_enabled: boolean
           kofi_enabled: boolean
           kofi_footer_enabled: boolean
+          kofi_label: string
           kofi_popup_button_text: string
           kofi_popup_delay: number
           kofi_popup_description: string
           kofi_popup_enabled: boolean
           kofi_popup_title: string
           kofi_url: string
+          kofi_visible: boolean
+          links_enabled: boolean
           tagline: string | null
           theme: string
+          tiktok_label: string
+          tiktok_url: string
+          tiktok_visible: boolean
           updated_at: string
+          website_label: string
+          website_url: string
+          website_visible: boolean
           youtube_channel_id: string | null
+          youtube_label: string
+          youtube_url: string
+          youtube_visible: boolean
         }
         Insert: {
+          app_label?: string
+          app_url?: string
+          app_visible?: boolean
           brand_name?: string
           created_at?: string
           default_language?: string
           discord_enabled?: boolean
+          discord_label?: string
+          discord_url?: string
+          discord_visible?: boolean
           id?: string
           kofi_community_enabled?: boolean
           kofi_enabled?: boolean
           kofi_footer_enabled?: boolean
+          kofi_label?: string
           kofi_popup_button_text?: string
           kofi_popup_delay?: number
           kofi_popup_description?: string
           kofi_popup_enabled?: boolean
           kofi_popup_title?: string
           kofi_url?: string
+          kofi_visible?: boolean
+          links_enabled?: boolean
           tagline?: string | null
           theme?: string
+          tiktok_label?: string
+          tiktok_url?: string
+          tiktok_visible?: boolean
           updated_at?: string
+          website_label?: string
+          website_url?: string
+          website_visible?: boolean
           youtube_channel_id?: string | null
+          youtube_label?: string
+          youtube_url?: string
+          youtube_visible?: boolean
         }
         Update: {
+          app_label?: string
+          app_url?: string
+          app_visible?: boolean
           brand_name?: string
           created_at?: string
           default_language?: string
           discord_enabled?: boolean
+          discord_label?: string
+          discord_url?: string
+          discord_visible?: boolean
           id?: string
           kofi_community_enabled?: boolean
           kofi_enabled?: boolean
           kofi_footer_enabled?: boolean
+          kofi_label?: string
           kofi_popup_button_text?: string
           kofi_popup_delay?: number
           kofi_popup_description?: string
           kofi_popup_enabled?: boolean
           kofi_popup_title?: string
           kofi_url?: string
+          kofi_visible?: boolean
+          links_enabled?: boolean
           tagline?: string | null
           theme?: string
+          tiktok_label?: string
+          tiktok_url?: string
+          tiktok_visible?: boolean
           updated_at?: string
+          website_label?: string
+          website_url?: string
+          website_visible?: boolean
           youtube_channel_id?: string | null
+          youtube_label?: string
+          youtube_url?: string
+          youtube_visible?: boolean
         }
         Relationships: []
       }
