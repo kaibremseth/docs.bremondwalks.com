@@ -156,6 +156,8 @@ function Settings() {
       <DiscordSettingsPanel />
 
       <SupportSettingsPanel />
+
+      <LinksHubSettingsPanel />
     </div>
   );
 }
