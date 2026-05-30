@@ -18,6 +18,25 @@ export type AppSettings = {
   kofi_popup_title: string;
   kofi_popup_description: string;
   kofi_popup_button_text: string;
+  // Links Hub
+  links_enabled: boolean;
+  youtube_url: string;
+  youtube_visible: boolean;
+  youtube_label: string;
+  app_url: string;
+  app_visible: boolean;
+  app_label: string;
+  discord_url: string;
+  discord_visible: boolean;
+  discord_label: string;
+  tiktok_url: string;
+  tiktok_visible: boolean;
+  tiktok_label: string;
+  kofi_visible: boolean;
+  kofi_label: string;
+  website_url: string;
+  website_visible: boolean;
+  website_label: string;
   updated_at: string;
 };
 

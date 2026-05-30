@@ -1,0 +1,20 @@
+
+ALTER TABLE public.app_settings
+  ADD COLUMN IF NOT EXISTS links_enabled boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS youtube_url text NOT NULL DEFAULT 'https://youtube.com/@bremondwalks',
+  ADD COLUMN IF NOT EXISTS youtube_visible boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS app_url text NOT NULL DEFAULT 'https://app.bremondwalks.com',
+  ADD COLUMN IF NOT EXISTS app_visible boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS discord_url text NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS discord_visible boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS tiktok_url text NOT NULL DEFAULT 'https://tiktok.com/@bremondwalks',
+  ADD COLUMN IF NOT EXISTS tiktok_visible boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS website_url text NOT NULL DEFAULT 'https://bremondwalks.com',
+  ADD COLUMN IF NOT EXISTS website_visible boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS kofi_visible boolean NOT NULL DEFAULT true,
+  ADD COLUMN IF NOT EXISTS youtube_label text NOT NULL DEFAULT 'Watch on YouTube',
+  ADD COLUMN IF NOT EXISTS app_label text NOT NULL DEFAULT 'Open the App',
+  ADD COLUMN IF NOT EXISTS discord_label text NOT NULL DEFAULT 'Join Discord',
+  ADD COLUMN IF NOT EXISTS tiktok_label text NOT NULL DEFAULT 'Follow on TikTok',
+  ADD COLUMN IF NOT EXISTS kofi_label text NOT NULL DEFAULT 'Support on Ko-fi',
+  ADD COLUMN IF NOT EXISTS website_label text NOT NULL DEFAULT 'Visit Website';
