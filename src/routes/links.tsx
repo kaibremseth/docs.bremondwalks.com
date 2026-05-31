@@ -39,6 +39,23 @@ type LinkRow = {
   visible: boolean;
 };
 
+// Reject obvious AI prompt / placeholder text leaking from drafts.
+function isPromptLikeTitle(title?: string | null): boolean {
+  if (!title) return true;
+  const t = title.trim();
+  if (t.length < 3 || t.length > 120) return true;
+  const lower = t.toLowerCase();
+  const banned = [
+    "create a ",
+    "generate ",
+    "prompt",
+    "ultra realistic",
+    "cinematic advertisement",
+    "lorem ipsum",
+  ];
+  return banned.some((b) => lower.includes(b));
+}
+
 function LinksHubPage() {
   const { data: settings, isLoading } = useAppSettings();
 
