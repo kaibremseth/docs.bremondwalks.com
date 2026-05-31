@@ -39,6 +39,23 @@ type LinkRow = {
   visible: boolean;
 };
 
+// Reject obvious AI prompt / placeholder text leaking from drafts.
+function isPromptLikeTitle(title?: string | null): boolean {
+  if (!title) return true;
+  const t = title.trim();
+  if (t.length < 3 || t.length > 120) return true;
+  const lower = t.toLowerCase();
+  const banned = [
+    "create a ",
+    "generate ",
+    "prompt",
+    "ultra realistic",
+    "cinematic advertisement",
+    "lorem ipsum",
+  ];
+  return banned.some((b) => lower.includes(b));
+}
+
 function LinksHubPage() {
   const { data: settings, isLoading } = useAppSettings();
 
@@ -193,7 +210,7 @@ function LinksHubPage() {
         </nav>
 
         {/* Latest Walk */}
-        {latestTour && (
+        {latestTour && !isPromptLikeTitle(latestTour.title) ? (
           <LatestCard
             eyebrow="Latest Walk"
             title={latestTour.title ?? ""}
@@ -201,10 +218,12 @@ function LinksHubPage() {
             thumbnail={latestTour.thumbnail_url}
             href={latestTour.youtube_url ?? undefined}
           />
+        ) : (
+          <EmptyLatestCard eyebrow="Latest Walk" message="No walks published yet." />
         )}
 
         {/* Latest Video */}
-        {latestVideo && (
+        {latestVideo && !isPromptLikeTitle(latestVideo.title) ? (
           <LatestCard
             eyebrow="Latest Video"
             title={latestVideo.title ?? ""}
@@ -212,7 +231,10 @@ function LinksHubPage() {
             href={latestVideo.url}
             cta="Watch"
           />
+        ) : (
+          <EmptyLatestCard eyebrow="Latest Video" message="No videos published yet." />
         )}
+
 
         {/* QR */}
         <QrSection />
@@ -284,6 +306,20 @@ function LatestCard({
   );
 }
 
+function EmptyLatestCard({ eyebrow, message }: { eyebrow: string; message: string }) {
+  return (
+    <div className="mt-6 animate-fade-up">
+      <div className="rounded-2xl glass-strong border border-cream/10 p-5 text-center">
+        <div className="text-[10px] uppercase tracking-[0.3em] text-primary/80">
+          {eyebrow}
+        </div>
+        <div className="text-sm text-muted-foreground mt-2">{message}</div>
+      </div>
+    </div>
+  );
+}
+
+
 function QrSection() {
   const [dataUrl, setDataUrl] = useState<string>("");
 
@@ -317,7 +353,7 @@ function QrSection() {
         {dataUrl ? (
           <img
             src={dataUrl}
-            alt="QR code for bremondwalks.com/links"
+            alt="QR code for https://bremondwalks.com/links"
             className="h-full w-full object-contain p-3"
           />
         ) : (
@@ -334,6 +370,9 @@ function QrSection() {
           Download PNG
         </a>
       )}
+      <p className="mt-3 text-[10px] uppercase tracking-[0.25em] text-muted-foreground break-all">
+        QR code for https://bremondwalks.com/links
+      </p>
     </section>
   );
 }
