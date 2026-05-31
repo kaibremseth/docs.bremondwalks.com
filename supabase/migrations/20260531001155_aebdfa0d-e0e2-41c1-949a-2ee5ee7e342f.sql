@@ -1,0 +1,1 @@
+ALTER TABLE public.app_settings ADD COLUMN IF NOT EXISTS links_hub_public_url text NOT NULL DEFAULT 'https://app.bremondwalks.com/links';
