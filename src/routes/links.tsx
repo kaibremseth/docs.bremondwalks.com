@@ -210,7 +210,7 @@ function LinksHubPage() {
         </nav>
 
         {/* Latest Walk */}
-        {latestTour && (
+        {latestTour && !isPromptLikeTitle(latestTour.title) ? (
           <LatestCard
             eyebrow="Latest Walk"
             title={latestTour.title ?? ""}
@@ -218,10 +218,12 @@ function LinksHubPage() {
             thumbnail={latestTour.thumbnail_url}
             href={latestTour.youtube_url ?? undefined}
           />
+        ) : (
+          <EmptyLatestCard eyebrow="Latest Walk" message="No walks published yet." />
         )}
 
         {/* Latest Video */}
-        {latestVideo && (
+        {latestVideo && !isPromptLikeTitle(latestVideo.title) ? (
           <LatestCard
             eyebrow="Latest Video"
             title={latestVideo.title ?? ""}
@@ -229,7 +231,10 @@ function LinksHubPage() {
             href={latestVideo.url}
             cta="Watch"
           />
+        ) : (
+          <EmptyLatestCard eyebrow="Latest Video" message="No videos published yet." />
         )}
+
 
         {/* QR */}
         <QrSection />
