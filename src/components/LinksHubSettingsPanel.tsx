@@ -40,6 +40,7 @@ export function LinksHubSettingsPanel() {
       next[urlKey] = (data as any)[urlKey] ?? "";
       next[labelKey] = (data as any)[labelKey] ?? "";
     }
+    next["links_hub_public_url"] = (data as any).links_hub_public_url ?? "";
     setLocal(next);
   }, [data]);
 
@@ -81,6 +82,35 @@ export function LinksHubSettingsPanel() {
           checked={data.links_enabled}
           onCheckedChange={(v) => save({ links_enabled: v })}
         />
+      </div>
+
+      <div className="py-4 border-t border-border/40 space-y-2">
+        <Label className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
+          Links Hub Public URL
+        </Label>
+        <p className="text-xs text-muted-foreground">
+          Used for the QR code, downloaded PNG, canonical URL and share section.
+        </p>
+        <div className="grid md:grid-cols-[1fr_auto] gap-2">
+          <Input
+            type="url"
+            value={local["links_hub_public_url"] ?? ""}
+            onChange={(e) =>
+              setLocal((s) => ({ ...s, links_hub_public_url: e.target.value }))
+            }
+            placeholder="https://app.bremondwalks.com/links"
+            className="bg-navy/40 border-border/60 h-10 text-cream"
+          />
+          <button
+            type="button"
+            onClick={() =>
+              save({ links_hub_public_url: local["links_hub_public_url"] ?? "" } as Patch)
+            }
+            className="rounded-full bg-primary text-primary-foreground px-5 h-10 text-xs uppercase tracking-[0.2em] font-medium hover:shadow-[0_0_20px_oklch(0.72_0.18_50/0.5)] transition-all"
+          >
+            Save
+          </button>
+        </div>
       </div>
 
       <div className="mt-4 space-y-4">
