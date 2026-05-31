@@ -20,6 +20,7 @@ export type AppSettings = {
   kofi_popup_button_text: string;
   // Links Hub
   links_enabled: boolean;
+  links_hub_public_url: string;
   youtube_url: string;
   youtube_visible: boolean;
   youtube_label: string;

@@ -6,7 +6,7 @@ import { Download, ExternalLink, Youtube, MessageCircle, Music2, Coffee, Globe, 
 import { supabase } from "@/integrations/supabase/client";
 import { useAppSettings, type AppSettings } from "@/hooks/useAppSettings";
 
-const LINKS_URL = "https://bremondwalks.com/links";
+const DEFAULT_LINKS_URL = "https://app.bremondwalks.com/links";
 
 export const Route = createFileRoute("/links")({
   head: () => ({
