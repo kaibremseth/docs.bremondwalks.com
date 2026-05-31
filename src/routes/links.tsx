@@ -339,7 +339,7 @@ function QrSection() {
         {dataUrl ? (
           <img
             src={dataUrl}
-            alt="QR code for bremondwalks.com/links"
+            alt="QR code for https://bremondwalks.com/links"
             className="h-full w-full object-contain p-3"
           />
         ) : (
