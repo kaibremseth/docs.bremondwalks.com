@@ -237,7 +237,7 @@ function LinksHubPage() {
 
 
         {/* QR */}
-        <QrSection />
+        <QrSection url={(settings?.links_hub_public_url?.trim() || DEFAULT_LINKS_URL)} />
 
         <footer className="mt-12 text-center text-[10px] uppercase tracking-[0.3em] text-muted-foreground">
           © BremondWalks
@@ -320,11 +320,11 @@ function EmptyLatestCard({ eyebrow, message }: { eyebrow: string; message: strin
 }
 
 
-function QrSection() {
+function QrSection({ url }: { url: string }) {
   const [dataUrl, setDataUrl] = useState<string>("");
 
   useEffect(() => {
-    QRCode.toDataURL(LINKS_URL, {
+    QRCode.toDataURL(url, {
       margin: 1,
       width: 512,
       color: {
@@ -335,7 +335,7 @@ function QrSection() {
     })
       .then(setDataUrl)
       .catch(() => setDataUrl(""));
-  }, []);
+  }, [url]);
 
   return (
     <section className="mt-10 rounded-2xl glass-strong border border-cream/10 p-6 text-center animate-fade-up">
@@ -353,7 +353,7 @@ function QrSection() {
         {dataUrl ? (
           <img
             src={dataUrl}
-            alt="QR code for https://bremondwalks.com/links"
+            alt={`QR code for ${url}`}
             className="h-full w-full object-contain p-3"
           />
         ) : (
@@ -371,7 +371,7 @@ function QrSection() {
         </a>
       )}
       <p className="mt-3 text-[10px] uppercase tracking-[0.25em] text-muted-foreground break-all">
-        QR code for https://bremondwalks.com/links
+        QR code for {url}
       </p>
     </section>
   );
