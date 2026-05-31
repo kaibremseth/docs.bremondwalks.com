@@ -306,6 +306,20 @@ function LatestCard({
   );
 }
 
+function EmptyLatestCard({ eyebrow, message }: { eyebrow: string; message: string }) {
+  return (
+    <div className="mt-6 animate-fade-up">
+      <div className="rounded-2xl glass-strong border border-cream/10 p-5 text-center">
+        <div className="text-[10px] uppercase tracking-[0.3em] text-primary/80">
+          {eyebrow}
+        </div>
+        <div className="text-sm text-muted-foreground mt-2">{message}</div>
+      </div>
+    </div>
+  );
+}
+
+
 function QrSection() {
   const [dataUrl, setDataUrl] = useState<string>("");
 
