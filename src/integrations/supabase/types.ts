@@ -39,6 +39,7 @@ export type Database = {
           kofi_url: string
           kofi_visible: boolean
           links_enabled: boolean
+          links_hub_public_url: string
           tagline: string | null
           theme: string
           tiktok_label: string
@@ -77,6 +78,7 @@ export type Database = {
           kofi_url?: string
           kofi_visible?: boolean
           links_enabled?: boolean
+          links_hub_public_url?: string
           tagline?: string | null
           theme?: string
           tiktok_label?: string
@@ -115,6 +117,7 @@ export type Database = {
           kofi_url?: string
           kofi_visible?: boolean
           links_enabled?: boolean
+          links_hub_public_url?: string
           tagline?: string | null
           theme?: string
           tiktok_label?: string
