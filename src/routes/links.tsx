@@ -24,9 +24,9 @@ export const Route = createFileRoute("/links")({
           "Official BremondWalks links. Watch cinematic 4K walking tours, explore the app, join Discord, follow on TikTok and support the project.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: LINKS_URL },
+      { property: "og:url", content: DEFAULT_LINKS_URL },
     ],
-    links: [{ rel: "canonical", href: LINKS_URL }],
+    links: [{ rel: "canonical", href: DEFAULT_LINKS_URL }],
   }),
   component: LinksHubPage,
 });
