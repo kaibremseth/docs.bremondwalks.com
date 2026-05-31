@@ -370,6 +370,9 @@ function QrSection() {
           Download PNG
         </a>
       )}
+      <p className="mt-3 text-[10px] uppercase tracking-[0.25em] text-muted-foreground break-all">
+        QR code for https://bremondwalks.com/links
+      </p>
     </section>
   );
 }
